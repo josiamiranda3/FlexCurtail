@@ -5,17 +5,16 @@
     "Base da API. O ConfigAppService busca este arquivo em `/assets/config.json`",
     "antes do bootstrap das rotas; ausência cai no padrão relativo `/api/v1`.",
     "",
-    "DESENVOLVIMENTO (`ng serve` + proxy): deixe `/api/v1`. O proxy.conf.json",
-    "encaminha para 127.0.0.1:8000 e o cookie de sessão viaja na mesma origem.",
+    "PRODUÇÃO (Vercel + Render): URL ABSOLUTA do backend, com HTTPS.",
+    "O frontend e a API ficam em domínios diferentes; um caminho relativo",
+    "bateria no próprio Vercel e devolveria 404.",
     "",
-    "PRODUÇÃO (Vercel + Render): use a URL ABSOLUTA do backend, com HTTPS.",
-    "Exemplo: \"https://flexcurtail-api.onrender.com/api/v1\"",
-    "",
-    "Por que absoluta: o frontend e a API ficam em domínios diferentes. Um",
-    "caminho relativo bateria no próprio Vercel e devolveria 404.",
+    "Este arquivo é lido em RUNTIME, não compilado. Para testar localmente",
+    "contra o backend local, troque temporariamente para `/api/v1` e use",
+    "`npm start` (o proxy.conf.json encaminha para 127.0.0.1:8000).",
     "",
     "IMPORTANTE: como o login usa cookie HttpOnly com `withCredentials`, o",
-    "backend precisa listar esta origem em FLEXCURTAIL_CORS_ORIGINS."
+    "backend precisa listar a origem do frontend em FLEXCURTAIL_CORS_ORIGINS."
   ],
-  "apiBase": "/api/v1"
+  "apiBase": "https://flexcurtail-api.onrender.com/api/v1"
 }
