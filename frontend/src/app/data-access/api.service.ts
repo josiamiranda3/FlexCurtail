@@ -111,7 +111,7 @@ export class ApiService {
     params?: Record<string, string | number | boolean | null | undefined>,
     opcoes: { repetir?: boolean; timeoutMs?: number } & OpcoesHttp = {},
   ): Observable<T> {
-    const { repetir = false, timeoutMs = 20000, credenciais = false } = opcoes;
+    const { repetir = false, timeoutMs = 20000, credenciais = true } = opcoes;
     let httpParams = new HttpParams();
     if (params) {
       for (const [chave, valor] of Object.entries(params)) {
@@ -149,7 +149,7 @@ export class ApiService {
     params?: Record<string, string>,
     opcoes: OpcoesHttp = {},
   ): Observable<T> {
-    const { credenciais = false } = opcoes;
+    const { credenciais = true } = opcoes;
     let httpParams = new HttpParams();
     if (params) {
       for (const [k, v] of Object.entries(params)) httpParams = httpParams.set(k, v);
