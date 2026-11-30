@@ -3,7 +3,7 @@
 Reconciliação rastreável entre eventos de restrição de geração (constrained-off)
 e observações de preço de referência, com memória de cálculo auditável.
 
-Hack Brasil 2026 — projeto de demonstração.
+Projeto de demonstração.
 
 > **Limite de interpretação.** Os valores exibidos são *valores de referência*
 > resultantes de cenários paramétricos. Não representam prejuízo financeiro
