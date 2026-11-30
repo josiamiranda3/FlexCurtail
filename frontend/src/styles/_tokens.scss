@@ -1,0 +1,316 @@
+// =============================================================================
+// FlexCurtail — Design Tokens (Grid Pulse)
+// Camada 1: primitivos. Camada 2: semânticos. Camada 3: componentes.
+// Nenhum componente usa hex literal: sempre `var(--fc-*)`.
+// =============================================================================
+
+:root {
+  color-scheme: dark;
+
+  // ------------------------------------------------------------- PRIMITIVOS
+  --fc-palette-midnight: #090d14;
+  --fc-palette-graphite: #111b29;
+  --fc-palette-elevated: #162231;
+  --fc-palette-sunken: #0c1219;
+  --fc-palette-hover: #16222f;
+
+  --fc-palette-teal-400: #1fd9c8;
+  --fc-palette-teal-500: #16c7b7;
+  --fc-palette-teal-600: #12a99c;
+
+  --fc-palette-lime-400: #b7f36b;
+  // Esmeralda: estado OPERACIONAL (execucao), distinto do ciano de VALIDADA.
+  --fc-palette-emerald-400: #3ddc84;
+  --fc-palette-emerald-300: #6ee7a8;
+  // Ardosia fria: estado SINTETICO. Substitui o violeta.
+  --fc-palette-slate-synthetic: #9aa8c4;
+  --fc-palette-slate-100: #e8edf2;
+  --fc-palette-slate-400: #8794a5;
+  --fc-palette-slate-450: #97a3b3; // corrige Muted sobre Elevated (5.21:1)
+  --fc-palette-slate-600: #506a80; // corrige contraste 3:1 de borda interativa
+  --fc-palette-slate-650: #5b7791;
+  --fc-palette-slate-700: #22303f;
+  --fc-palette-slate-800: #1a2634;
+
+  --fc-palette-amber-400: #f2b45b;
+  --fc-palette-rose-400: #f06d78;
+  --fc-palette-sky-400: #5aa9e6;
+  --fc-palette-violet-500: #8b5cf6;
+  --fc-palette-violet-300: #a78bfa; // texto sintético (6.36:1 em Graphite)
+
+  --fc-space-1: 4px;
+  --fc-space-2: 8px;
+  --fc-space-3: 12px;
+  --fc-space-4: 16px;
+  --fc-space-6: 24px;
+  --fc-space-8: 32px;
+  --fc-space-12: 48px;
+  --fc-space-16: 64px;
+  --fc-space-24: 96px;
+
+  --fc-radius-sm: 6px;
+  --fc-radius-md: 10px;
+  --fc-radius-lg: 16px;
+  --fc-radius-pill: 999px;
+
+  --fc-font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+  --fc-font-mono: 'DM Mono', ui-monospace, 'Cascadia Code', monospace;
+
+  // -------------------------------------------------------------- SEMÂNTICOS
+  --fc-surface-canvas: var(--fc-palette-midnight);
+  --fc-surface-default: var(--fc-palette-graphite);
+  --fc-surface-raised: var(--fc-palette-elevated);
+  --fc-surface-sunken: var(--fc-palette-sunken);
+  --fc-surface-hover: var(--fc-palette-hover);
+  --fc-surface-selected: rgba(22, 199, 183, 0.1);
+  --fc-surface-synthetic: rgba(139, 92, 246, 0.08);
+
+  --fc-text-primary: var(--fc-palette-slate-100);
+  --fc-text-secondary: var(--fc-palette-slate-400);
+  --fc-text-secondary-on-raised: var(--fc-palette-slate-450);
+  // disabled e para controles INATIVOS (isentos por WCAG 1.4.3). Texto
+  // informativo VISIVEL nao pode usar este token — precisa de 4.5:1.
+  --fc-text-disabled: #5a6577;
+  --fc-text-deemphasis: #8d99a9;
+  --fc-text-inverse: var(--fc-palette-midnight);
+  --fc-text-synthetic: var(--fc-palette-slate-synthetic);
+  --fc-text-link: var(--fc-palette-teal-500);
+
+  // Divisor decorativo != borda de controle
+  --fc-border-subtle: var(--fc-palette-slate-700);
+  --fc-border-control: var(--fc-palette-slate-600);
+  --fc-border-control-hover: var(--fc-palette-slate-650);
+  --fc-border-focus: var(--fc-palette-teal-400);
+
+  // VALIDADA: integridade verificada. Ciano da marca.
+  --fc-status-validada-fg: var(--fc-palette-teal-400);
+  --fc-status-validada-bg: rgba(31, 217, 200, 0.1);
+  --fc-status-validada-border: rgba(31, 217, 200, 0.42);
+
+  // OPERACIONAL: em execucao. Esmeralda — distinto do ciano.
+  --fc-status-operacional-fg: var(--fc-palette-emerald-400);
+  --fc-status-operacional-bg: rgba(61, 220, 132, 0.1);
+  --fc-status-operacional-border: rgba(61, 220, 132, 0.42);
+
+  --fc-status-success-fg: var(--fc-palette-emerald-300);
+  --fc-status-success-bg: rgba(110, 231, 168, 0.1);
+  --fc-status-warning-fg: var(--fc-palette-amber-400);
+  --fc-status-warning-bg: rgba(242, 180, 91, 0.1);
+  --fc-status-danger-fg: var(--fc-palette-rose-400);
+  --fc-status-danger-bg: rgba(240, 109, 120, 0.1);
+  --fc-status-info-fg: var(--fc-palette-sky-400);
+  --fc-status-info-bg: rgba(90, 169, 230, 0.1);
+  // SINTETICO: origem diferente, nao erro. Ardosia fria, sem violeta.
+  --fc-status-synthetic-fg: var(--fc-palette-slate-synthetic);
+  --fc-status-synthetic-bg: rgba(154, 168, 196, 0.1);
+  --fc-status-synthetic-border: rgba(154, 168, 196, 0.45);
+
+  --fc-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --fc-shadow-2: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --fc-shadow-3: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --fc-shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.65);
+  --fc-glow-focus: 0 0 0 3px rgba(22, 199, 183, 0.3);
+
+  --fc-ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fc-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --fc-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --fc-dur-instant: 80ms;
+  --fc-dur-fast: 120ms;
+  --fc-dur-base: 180ms;
+  --fc-dur-slow: 280ms;
+  --fc-dur-cinematic: 640ms;
+
+  --fc-z-base: 0;
+  --fc-z-sticky: 10;
+  --fc-z-dropdown: 100;
+  --fc-z-overlay: 200;
+  --fc-z-modal: 300;
+  --fc-z-toast: 400;
+  --fc-z-tooltip: 500;
+
+  // Tipografia
+  --fc-text-hero: clamp(2.375rem, 6vw, 4.5rem);
+  --fc-text-section: clamp(1.75rem, 3.4vw, 2.5rem);
+  --fc-text-page: 1.75rem;
+  --fc-text-panel: 1.375rem;
+  --fc-text-subtitle: 1.125rem;
+  --fc-text-body: 1rem;
+  --fc-text-ui: 0.875rem;
+  --fc-text-meta: 0.75rem;
+  --fc-text-micro: 0.6875rem;
+  --fc-text-mono: 0.8125rem;
+  --fc-text-mono-lg: 1.25rem;
+
+  --fc-container: 1320px;
+  --fc-container-editorial: 1120px;
+  --fc-gutter: clamp(20px, 4vw, 48px);
+  --fc-row-height: 48px;
+  --fc-control-height: 40px;
+}
+
+// Densidade compacta (preferência do usuário)
+:root[data-density='compact'] {
+  --fc-row-height: 40px;
+  --fc-control-height: 34px;
+}
+
+// ------------------------------------------------------------------ RESET
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  background: var(--fc-surface-canvas);
+  color: var(--fc-text-primary);
+  font-family: var(--fc-font-sans);
+  font-size: var(--fc-text-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd {
+  margin: 0;
+}
+
+ul, ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--fc-text-link);
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img, video, svg {
+  display: block;
+  max-width: 100%;
+}
+
+// ------------------------------------------------------------------ BASE
+h1 { font-size: var(--fc-text-page); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+h2 { font-size: var(--fc-text-panel); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--fc-text-subtitle); font-weight: 500; line-height: 1.4; }
+
+code, kbd, samp, pre {
+  font-family: var(--fc-font-mono);
+  font-size: var(--fc-text-mono);
+}
+
+// Foco visível global — nunca `outline: none` sem substituto
+:focus-visible {
+  outline: 2px solid var(--fc-border-focus);
+  outline-offset: 2px;
+  border-radius: var(--fc-radius-sm);
+}
+
+::selection {
+  background: var(--fc-surface-selected);
+  color: var(--fc-text-primary);
+}
+
+// ------------------------------------------------------------------ UTILITÁRIOS
+.fc-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fc-skip-link {
+  position: absolute;
+  top: -100px;
+  left: var(--fc-space-4);
+  z-index: var(--fc-z-tooltip);
+  padding: var(--fc-space-2) var(--fc-space-4);
+  background: var(--fc-palette-teal-500);
+  color: var(--fc-text-inverse);
+  border-radius: var(--fc-radius-sm);
+  font-weight: 600;
+
+  &:focus {
+    top: var(--fc-space-4);
+  }
+}
+
+.fc-mono {
+  font-family: var(--fc-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.fc-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Malha Grid Pulse — fundo estático discreto
+.fc-grid-bg {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--fc-border-subtle) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--fc-border-subtle) 1px, transparent 1px);
+    background-size: 32px 32px;
+    opacity: 0.18;
+    mask-image: radial-gradient(ellipse at center, black 20%, transparent 78%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --fc-border-control: #7c93a8;
+    --fc-text-secondary: #b4bfcc;
+    --fc-text-secondary-on-raised: #b4bfcc;
+  }
+}

@@ -1,0 +1,347 @@
+/* Painel do Gemini Copilot.
+ *
+ * Reutiliza os tokens do design system (`--fc-*`), como os demais componentes.
+ * Nada de valores mágicos: se o tema mudar, este painel acompanha.
+ */
+
+.copilot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-4);
+  height: 100%;
+  min-height: 0;
+  padding: var(--fc-space-5, 20px);
+  background: var(--fc-surface-1, #0d1420);
+  border: 1px solid var(--fc-border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: var(--fc-radius-lg);
+}
+
+/* ------------------------------------------------------------------ topo */
+.copilot__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--fc-space-3);
+  padding-bottom: var(--fc-space-3);
+  border-bottom: 1px solid var(--fc-border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.copilot__titulo h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--fc-text-primary, #f2f5fa);
+}
+
+.copilot__subtitulo {
+  margin: var(--fc-space-1) 0 0;
+  font-size: 0.8125rem;
+  color: var(--fc-text-muted, #9aa8c4);
+}
+
+.copilot__acoes {
+  display: flex;
+  align-items: center;
+  gap: var(--fc-space-3);
+}
+
+.copilot__link {
+  padding: 0;
+  font-size: 0.8125rem;
+  color: var(--fc-palette-teal-400, #1fd9c8);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--fc-palette-teal-300, #5fe8db);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--fc-palette-teal-400, #1fd9c8);
+    outline-offset: 2px;
+  }
+}
+
+/* ----------------------------------------------------------- ferramentas */
+.copilot__ferramentas {
+  padding: var(--fc-space-3);
+  background: var(--fc-surface-2, rgba(255, 255, 255, 0.03));
+  border-radius: var(--fc-radius-md);
+}
+
+.copilot__ferramentas-aviso {
+  margin: 0 0 var(--fc-space-2);
+  font-size: 0.8125rem;
+  color: var(--fc-text-muted, #9aa8c4);
+}
+
+.copilot__ferramentas-lista {
+  display: grid;
+  gap: var(--fc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    code {
+      font-size: 0.8125rem;
+      color: var(--fc-palette-teal-400, #1fd9c8);
+    }
+
+    span {
+      font-size: 0.75rem;
+      color: var(--fc-text-muted, #9aa8c4);
+    }
+  }
+}
+
+/* -------------------------------------------------------------- conversa */
+.copilot__conversa {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--fc-space-4);
+  min-height: 12rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+}
+
+.copilot__vazio {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fc-space-3);
+  padding: var(--fc-space-6) var(--fc-space-4);
+  text-align: center;
+}
+
+.copilot__vazio-titulo {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--fc-text-secondary, #c3cee0);
+}
+
+.copilot__sugestoes {
+  display: grid;
+  gap: var(--fc-space-2);
+  max-width: 34rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: var(--fc-space-2) var(--fc-space-3);
+    font-size: 0.8125rem;
+    color: var(--fc-text-muted, #9aa8c4);
+    background: var(--fc-surface-2, rgba(255, 255, 255, 0.03));
+    border-radius: var(--fc-radius-md);
+  }
+}
+
+/* ----------------------------------------------------------------- turno */
+.turno {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-2);
+  padding: var(--fc-space-3) var(--fc-space-4);
+  background: var(--fc-surface-2, rgba(255, 255, 255, 0.03));
+  border-left: 2px solid var(--fc-palette-teal-400, #1fd9c8);
+  border-radius: var(--fc-radius-md);
+}
+
+/* Pergunta do usuário: sem a borda de destaque do assistente. */
+.turno--usuario {
+  border-left-color: var(--fc-border-strong, rgba(255, 255, 255, 0.16));
+  background: transparent;
+}
+
+.turno__cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--fc-space-2);
+}
+
+.turno__autor {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--fc-text-secondary, #c3cee0);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.turno__texto {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--fc-text-primary, #f2f5fa);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Falha: cor de atenção, nunca a mesma do texto normal. */
+.turno__falha {
+  margin: 0;
+  padding: var(--fc-space-2) var(--fc-space-3);
+  font-size: 0.8125rem;
+  color: var(--fc-palette-amber-400, #ffb020);
+  background: rgba(255, 176, 32, 0.08);
+  border-radius: var(--fc-radius-sm);
+}
+
+/* ------------------------------------------------------ ferramentas usadas */
+.turno__ferramentas {
+  font-size: 0.75rem;
+
+  summary {
+    color: var(--fc-text-muted, #9aa8c4);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--fc-space-1);
+    margin: var(--fc-space-2) 0 0;
+    padding: 0 0 0 var(--fc-space-3);
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fc-space-2);
+    color: var(--fc-text-muted, #9aa8c4);
+
+    code {
+      color: var(--fc-palette-teal-400, #1fd9c8);
+    }
+  }
+}
+
+.turno__ferramenta--erro code {
+  color: var(--fc-palette-amber-400, #ffb020);
+}
+
+/* ------------------------------------------------------------- limitações */
+.turno__limitacoes {
+  display: grid;
+  gap: var(--fc-space-1);
+  margin: 0;
+  padding: var(--fc-space-2) var(--fc-space-3) var(--fc-space-2) 1.5rem;
+  font-size: 0.75rem;
+  color: var(--fc-text-muted, #9aa8c4);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--fc-radius-sm);
+
+  li {
+    list-style: disc;
+  }
+}
+
+/* ------------------------------------------------------------------ erro */
+.copilot__erro {
+  margin: 0;
+  padding: var(--fc-space-2) var(--fc-space-3);
+  font-size: 0.8125rem;
+  color: var(--fc-palette-amber-400, #ffb020);
+  background: rgba(255, 176, 32, 0.08);
+  border-radius: var(--fc-radius-sm);
+}
+
+/* --------------------------------------------------------------- entrada */
+.copilot__entrada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-2);
+  padding-top: var(--fc-space-3);
+  border-top: 1px solid var(--fc-border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.copilot__rotulo {
+  font-size: 0.75rem;
+  color: var(--fc-text-muted, #9aa8c4);
+}
+
+.copilot__campo {
+  width: 100%;
+  padding: var(--fc-space-2) var(--fc-space-3);
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--fc-text-primary, #f2f5fa);
+  resize: vertical;
+  background: var(--fc-surface-2, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--fc-border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: var(--fc-radius-md);
+
+  &::placeholder {
+    color: var(--fc-text-muted, #9aa8c4);
+  }
+
+  &:focus-visible {
+    border-color: var(--fc-palette-teal-400, #1fd9c8);
+    outline: 2px solid transparent;
+    box-shadow: 0 0 0 2px rgba(31, 217, 200, 0.2);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.copilot__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fc-space-3);
+}
+
+.copilot__dica {
+  font-size: 0.6875rem;
+  color: var(--fc-text-muted, #9aa8c4);
+}
+
+/* ------------------------------------------------------------ responsivo */
+@media (max-width: 640px) {
+  .copilot {
+    padding: var(--fc-space-3);
+    border-radius: var(--fc-radius-md);
+  }
+
+  .copilot__topo {
+    flex-direction: column;
+  }
+
+  .copilot__acoes {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .copilot__rodape {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .copilot__dica {
+    text-align: center;
+  }
+}
+
+/* Respeita quem prefere menos movimento. */
+@media (prefers-reduced-motion: reduce) {
+  .copilot__conversa {
+    scroll-behavior: auto;
+  }
+}

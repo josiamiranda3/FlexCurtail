@@ -1,0 +1,110 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+build/
+*.so
+
+# Ambiente
+#
+# `.env` e variantes nunca entram. A excecao e o exemplo, sem valores.
+# `backend/.env.example` precisa ser versionado: e o documento que diz
+# quais variaveis existem.
+.env
+.env.*
+.env.local
+*.env
+!.env.example
+!*.env.example
+
+# Backups e dumps de banco
+#
+# ## Por que a pasta inteira é ignorada (correção de 29/11)
+#
+# A regra anterior ignorava só `*.bak` e `backups/env-*/`. Isso deixava passar
+# **179 MB** de artefatos com dados reais:
+#
+#   backups/supabase-0013_source_health-completo-*.sql   123,77 MB
+#   backups/flexcurtail-*.dump                         4 × ~14 MB
+#
+# São dumps completos do banco de produção — 222.096 eventos, 7.546
+# reconciliações, hashes da cadeia de auditoria. Não devem ir para o
+# repositório: pelo tamanho (inviável para o Git) e pelo conteúdo (dado de
+# produção).
+#
+# `backups/` contém hoje 27 arquivos em 7 formatos (`.dump`, `.sql`, `.json`,
+# `.sha256`, `.bak`, `.log`, `.pdf`). Ignorar a pasta inteira cobre todos —
+# e cobre também formatos futuros que eu não previ.
+#
+# ## O que NÃO é afetado
+#
+# Scripts `.sql` e migrações do projeto vivem em `migrations/` e `scripts/`,
+# fora de `backups/`. Continuam elegíveis para versionamento — a regra é
+# ancorada na raiz (`/backups/`), não no nome do arquivo.
+backups/
+
+# Rede de seguranca: se um dump for gerado fora de `backups/`, ainda assim
+# nao deve ser versionado. Aplicado a qualquer diretorio.
+*.dump
+*.dump.gz
+*.sql.gz
+*.tar
+*.tar.gz
+*.zip
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-error.log*
+
+# Evidencias de teste
+#
+# CORRECAO 29/11: a regra era `_evidencias/`, que NAO casa com
+# `frontend/_evidencias-v2/` — 30,2 MB de videos `.webm` escapariam para o
+# repositorio. Os dois diretorios somam ~100 MB de gravacoes de tela, que sao
+# artefato de QA local, nao codigo.
+#
+# O padrao `_evidencias*/` cobre `_evidencias`, `_evidencias-v2`, e qualquer
+# variacao futura com o mesmo prefixo.
+_evidencias*/
+*.webm
+*.log
+
+# Chaves privadas e credenciais
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.npmrc
+.pypirc
+credentials.json
+
+# Temporarios
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.orig
+*.rej
+
+# Editor
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+

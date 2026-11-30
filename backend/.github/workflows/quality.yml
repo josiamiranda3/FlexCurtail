@@ -1,0 +1,223 @@
+name: quality
+
+# Gate de qualidade da Fase 0/0.1.
+# Diferente de rodar localmente, aqui os testes de banco NÃO podem ser pulados:
+# o job falha se algum teste de integração for skipped.
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # Força o Ruff e o Python a não escreverem bytecode nem cache no runner.
+  PYTHONDONTWRITEBYTECODE: "1"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  quality:
+    name: Lint + Testes + Migrations (PostgreSQL real)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: flexcurtail
+          POSTGRES_PASSWORD: flexcurtail
+          POSTGRES_DB: flexcurtail_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U flexcurtail -d flexcurtail_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      FLEXCURTAIL_DATABASE_URL: postgresql+psycopg://flexcurtail:flexcurtail@127.0.0.1:5432/flexcurtail_test
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 1. Python 3.12
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+
+      # 2. Dependências
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install \
+            "sqlalchemy>=2.0,<3.0" \
+            "alembic>=1.13,<2.0" \
+            "psycopg[binary]>=3.2,<4.0" \
+            "pytest>=8.3,<9.0" \
+            "pytest-cov" \
+            "ruff" \
+            "mypy"
+
+      - name: Confirmar versão do Python
+        run: python --version
+
+      # 3. Testes unitários (sem banco, devem passar todos os não-marcados)
+      - name: Testes unitários
+        env:
+          # Isola os unitários do banco para provar que eles não dependem dele.
+          FLEXCURTAIL_DATABASE_URL: ""
+        run: python -m pytest -q -m "not db"
+
+      # Ruff e mypy entram antes das migrations para falhar rápido.
+      - name: Ruff
+        run: python -m ruff check app tests migrations scripts
+
+      # Fase 0.3.1 — prova que os testes de substituição de _proxy realmente
+      # falham quando a proteção é removida. Não depende de banco.
+      - name: Verificar reatividade dos testes de imutabilidade
+        run: python scripts/verify_immutability_tests_bite.py
+
+      - name: Mypy (strict)
+        run: python -m mypy app
+
+      # Aguarda o serviço de banco responder.
+      - name: Aguardar PostgreSQL
+        run: |
+          python - <<'PY'
+          import os, time, sys
+          import psycopg
+          url = os.environ["FLEXCURTAIL_DATABASE_URL"].replace("postgresql+psycopg://", "postgresql://", 1)
+          for tentativa in range(30):
+              try:
+                  with psycopg.connect(url, connect_timeout=3):
+                      print("PostgreSQL disponível")
+                      sys.exit(0)
+              except Exception as exc:
+                  print(f"tentativa {tentativa + 1}/30: {exc}")
+                  time.sleep(2)
+          print("PostgreSQL não respondeu")
+          sys.exit(1)
+          PY
+
+      # 5. Aplicar migrations
+      - name: Alembic upgrade head
+        run: python -m alembic upgrade head
+
+      - name: Verificar versão aplicada
+        run: python -m alembic current
+
+      # 6. Testes de integração — inclui os marcados como `db`
+      - name: Testes de integração (inclui banco)
+        env:
+          FLEXCURTAIL_DATABASE_URL: postgresql+psycopg://flexcurtail:flexcurtail@127.0.0.1:5432/flexcurtail_test
+        run: python -m pytest -q -m "db" --no-header -rs
+
+      - name: Suíte completa
+        run: python -m pytest -q --cov=app --cov-report=term-missing
+
+      # O CI não aceita skip silencioso de teste de banco.
+      - name: Proibir skip de testes de banco
+        env:
+          FLEXCURTAIL_DATABASE_URL: postgresql+psycopg://flexcurtail:flexcurtail@127.0.0.1:5432/flexcurtail_test
+        run: |
+          set -o pipefail
+          python -m pytest -q -m "db" -rs 2>&1 | tee /tmp/db-tests.log
+          if grep -q "SKIPPED" /tmp/db-tests.log; then
+            echo "::error::Testes de banco foram SKIPPED no CI — isso não é aceitável."
+            exit 1
+          fi
+          if grep -q "no tests ran" /tmp/db-tests.log; then
+            echo "::error::Nenhum teste de banco foi executado."
+            exit 1
+          fi
+          echo "OK: testes de banco executados sem skip."
+
+      # Verificação semântica direta no banco (C1 + constraints + append-only).
+      - name: Verificar C1 e constraints no banco
+        run: python scripts/verify_c1_and_constraints.py
+
+      # Fase 0.3 — integridade da hash chain (payload completo, sequência,
+      # cabeça da cadeia, adulteração campo a campo).
+      - name: Verificar hash chain
+        run: python scripts/verify_audit_chain.py
+
+      # Fase 0.3 — serialização transacional sob concorrência real
+      # (10 e 20 conexões, transação lenta x rápida com rollback).
+      - name: Verificar concorrência da cadeia
+        run: python scripts/verify_chain_concurrency.py
+
+      # 7. Reverter tudo
+      - name: Alembic downgrade base
+        run: python -m alembic downgrade base
+
+      - name: Confirmar schema vazio
+        run: |
+          python - <<'PY'
+          import os, sys
+          import psycopg
+          url = os.environ["FLEXCURTAIL_DATABASE_URL"].replace("postgresql+psycopg://", "postgresql://", 1)
+          with psycopg.connect(url) as conn:
+              tabelas = {
+                  row[0]
+                  for row in conn.execute(
+                      "SELECT table_name FROM information_schema.tables "
+                      "WHERE table_schema='public' AND table_type='BASE TABLE'"
+                  )
+              }
+          # `alembic_version` permanece; qualquer outra tabela é resíduo.
+          residuo = tabelas - {"alembic_version"}
+          if residuo:
+              print(f"::error::downgrade deixou tabelas: {sorted(residuo)}")
+              sys.exit(1)
+          print("downgrade limpo: nenhuma tabela de domínio restante")
+          PY
+
+      # 8. Reaplicar
+      - name: Alembic upgrade head (reaplicação)
+        run: python -m alembic upgrade head
+
+      - name: Suíte completa após reaplicação
+        run: python -m pytest -q
+
+  # Garante que a suíte funciona também sem banco (modo de desenvolvimento local).
+  sem-banco:
+    name: Suíte sem banco (skips explícitos)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install \
+            "sqlalchemy>=2.0,<3.0" \
+            "alembic>=1.13,<2.0" \
+            "psycopg[binary]>=3.2,<4.0" \
+            "pytest>=8.3,<9.0" \
+            "ruff" \
+            "mypy"
+
+      - name: Testes (6 skips esperados)
+        env:
+          FLEXCURTAIL_DATABASE_URL: ""
+        run: python -m pytest -q -rs

@@ -1,0 +1,353 @@
+<section class="relatorios" aria-label="Relatórios Inteligentes">
+  <header class="relatorios__topo">
+    <div>
+      <h1 class="relatorios__titulo">Relatórios</h1>
+      <p class="relatorios__subtitulo">
+        Indicadores determinísticos com interpretação assistida por IA.
+      </p>
+    </div>
+  </header>
+
+  <!-- ============================================================ formulário -->
+  <form class="relatorios__form" (ngSubmit)="gerar()">
+    <fieldset class="relatorios__campo relatorios__campo--largo">
+      <legend>Tipo de relatório</legend>
+      <div class="relatorios__tipos">
+        @for (t of tipos; track t) {
+          <button
+            type="button"
+            class="relatorios__tipo"
+            [class.relatorios__tipo--ativo]="tipo() === t"
+            [attr.aria-pressed]="tipo() === t"
+            (click)="tipo.set(t)"
+          >
+            <span class="relatorios__tipo-nome">{{ rotulosTipo[t] }}</span>
+          </button>
+        }
+      </div>
+      <p class="relatorios__ajuda">{{ descricoesTipo[tipo()] }}</p>
+    </fieldset>
+
+    <div class="relatorios__linha">
+      <label class="relatorios__campo">
+        <span>De</span>
+        <input
+          type="date"
+          [ngModel]="de()"
+          (ngModelChange)="de.set($event)"
+          name="de"
+        />
+      </label>
+
+      <label class="relatorios__campo">
+        <span>Até</span>
+        <input
+          type="date"
+          [ngModel]="ate()"
+          (ngModelChange)="ate.set($event)"
+          name="ate"
+        />
+      </label>
+
+      <label class="relatorios__campo">
+        <span>Subsistema</span>
+        <select
+          [ngModel]="subsistema()"
+          (ngModelChange)="subsistema.set($event)"
+          name="subsistema"
+        >
+          <option value="">Todos</option>
+          @for (s of subsistemas; track s) {
+            <option [value]="s">{{ rotulosSubsistema[s] }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <p class="relatorios__ajuda">
+      Sem período, o relatório cobre o histórico completo disponível. O
+      intervalo é semiaberto: inclui o início e exclui o fim.
+    </p>
+
+    <label class="relatorios__check">
+      <input
+        type="checkbox"
+        [ngModel]="incluirIa()"
+        (ngModelChange)="incluirIa.set($event)"
+        name="incluirIa"
+      />
+      <span>
+        Incluir interpretação por IA
+        <em>
+          (se o provedor estiver indisponível, o relatório é gerado com os
+          indicadores e a ausência fica registrada)
+        </em>
+      </span>
+    </label>
+
+    <div class="relatorios__acoes">
+      <fc-button
+        type="submit"
+        variant="primary"
+        [disabled]="gerando()"
+        [loading]="gerando()"
+      >
+        {{ gerando() ? 'Gerando…' : 'Gerar relatório' }}
+      </fc-button>
+
+      @if (relatorio()) {
+        <fc-button
+          variant="secondary"
+          [disabled]="baixando()"
+          [loading]="baixando()"
+          (click)="exportarPdf()"
+        >
+          {{ baixando() ? 'Exportando…' : 'Exportar PDF' }}
+        </fc-button>
+        <fc-button variant="ghost" (click)="limpar()">Fechar</fc-button>
+      }
+    </div>
+  </form>
+
+  @if (erro()) {
+    <fc-alert tone="danger" titulo="Não foi possível concluir">{{ erro() }}</fc-alert>
+  }
+
+  <!-- =============================================================== saída -->
+  @if (gerando() && !relatorio()) {
+    <div class="relatorios__carregando">
+      <fc-skeleton tipo="kpi" [linhas]="1" rotulo="Gerando relatório" />
+      <fc-skeleton tipo="table" [linhas]="6" rotulo="Consolidando indicadores" />
+    </div>
+  }
+
+  @if (relatorio(); as r) {
+    <article class="doc">
+      <!-- Cabeçalho do documento -->
+      <header class="doc__cabecalho">
+        <div class="doc__cabecalho-texto">
+          <h2 class="doc__titulo">{{ r.titulo }}</h2>
+          @if (r.subtitulo) {
+            <p class="doc__subtitulo">{{ r.subtitulo }}</p>
+          }
+          <p class="doc__meta">
+            {{ r.tipo }} · Período {{ r.periodo_de | slice: 0 : 10 }} a
+            {{ r.periodo_ate | slice: 0 : 10 }}
+            @if (r.subsistema) {
+              · {{ rotulosSubsistema[r.subsistema] }}
+            }
+          </p>
+          <p class="doc__meta doc__meta--discreta">
+            {{ r.id }} · gerado em
+            {{ r.gerado_em | slice: 0 : 19 }} UTC · template
+            {{ r.versao_template }}
+          </p>
+        </div>
+
+        <div class="doc__selos">
+          @if (r.estado.com_ia) {
+            <fc-badge label="com interpretação IA" tone="success" />
+          } @else {
+            <fc-badge label="sem IA" tone="warning" />
+          }
+        </div>
+      </header>
+
+      <!-- Faixa de estado honesta -->
+      @if (r.estado.estado === 'SEM_DADOS') {
+        <fc-alert tone="warning" titulo="Sem dados">
+          O período informado não possui associações. Nenhuma chamada ao
+          provedor foi feita.
+        </fc-alert>
+      } @else if (semIa()) {
+        <fc-alert tone="info" titulo="Gerado sem interpretação por IA">
+          Os indicadores determinísticos abaixo são completos e verificáveis. A
+          ausência da seção interpretativa está registrada, não é uma falha de
+          geração.
+          @if (r.estado.detalhe) {
+            <br /><small>{{ r.estado.detalhe }}</small>
+          }
+        </fc-alert>
+      }
+
+      <!-- ====================================================== seções -->
+      @for (secao of r.secoes; track secao.id) {
+        <section
+          class="doc__secao"
+          [class.doc__secao--ia]="ehInterpretativa(secao)"
+        >
+          <h3 class="doc__secao-titulo">
+            {{ secao.titulo }}
+            @if (ehInterpretativa(secao)) {
+              <fc-badge label="IA" tone="validada" />
+            }
+          </h3>
+
+          @if (secao.texto) {
+            <p class="doc__secao-texto">{{ secao.texto }}</p>
+          }
+
+          @if (ehInterpretativa(secao)) {
+            <p class="doc__aviso-ia">
+              Seção interpretativa: texto produzido por modelo de linguagem a
+              partir dos indicadores acima. Não contém números novos e não
+              altera nenhum resultado determinístico.
+            </p>
+          }
+
+          <!-- KPIs -->
+          @if (secao.kpis.length > 0) {
+            <div class="kpis">
+              @for (k of secao.kpis; track k.chave) {
+                <div class="kpi">
+                  <span class="kpi__valor">
+                    {{ k.valor }}@if (k.unidade) {<span class="kpi__unidade">{{ k.unidade }}</span>}
+                  </span>
+                  <span class="kpi__rotulo">{{ k.rotulo }}</span>
+                  @if (k.detalhe) {
+                    <span class="kpi__detalhe">{{ k.detalhe }}</span>
+                  }
+                  <span class="kpi__fonte">{{ k.fonte }}</span>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- Tabela -->
+          @if (secao.linhas.length > 0 && secao.colunas.length > 0) {
+            <div class="tabela-wrap">
+              <table class="tabela">
+                <thead>
+                  <tr>
+                    @for (c of secao.colunas; track $index) {
+                      <th scope="col">{{ c }}</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (linha of secao.linhas; track $index) {
+                    <tr [class.tabela__linha--destaque]="linha.destaque">
+                      @for (celula of linha.celulas; track $index) {
+                        <td>{{ celula }}</td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
+          <!-- Gráfico de barras em CSS -->
+          @for (serie of secao.series; track serie.rotulo) {
+            <figure class="grafico">
+              <figcaption class="grafico__rotulo">{{ serie.rotulo }}</figcaption>
+              <div class="grafico__barras">
+                @for (valor of serie.valores; track $index) {
+                  <div class="grafico__item">
+                    <span class="grafico__categoria">
+                      {{ serie.categorias[$index] || $index + 1 }}
+                    </span>
+                    <span class="grafico__trilho">
+                      <span
+                        class="grafico__barra"
+                        [style.width]="larguraBarra(valor)"
+                      ></span>
+                    </span>
+                    <span class="grafico__valor">{{ formatarNumero(valor) }}</span>
+                  </div>
+                }
+              </div>
+            </figure>
+          }
+        </section>
+      }
+
+      <!-- ================================================= rastreabilidade -->
+      @if (r.fontes.length > 0) {
+        <section class="doc__secao">
+          <h3 class="doc__secao-titulo">Fontes de dados</h3>
+          <div class="tabela-wrap">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th scope="col">Tabela</th>
+                  <th scope="col">Descrição</th>
+                  <th scope="col">Registros</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (f of r.fontes; track f.tabela) {
+                  <tr>
+                    <td><code>{{ f.tabela }}</code></td>
+                    <td>{{ f.descricao }}</td>
+                    <td>{{ formatarNumero(f.registros) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      @if (r.limitacoes_dados.length > 0) {
+        <section class="doc__secao">
+          <h3 class="doc__secao-titulo">Limitações dos dados</h3>
+          <ul class="doc__lista">
+            @for (lim of r.limitacoes_dados; track $index) {
+              <li>{{ lim }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (r.notas.length > 0) {
+        <section class="doc__secao doc__secao--notas">
+          <h3 class="doc__secao-titulo">Notas metodológicas</h3>
+          <dl class="notas">
+            @for (nota of r.notas; track nota.titulo) {
+              <dt>{{ nota.titulo }}</dt>
+              <dd>{{ nota.texto }}</dd>
+            }
+          </dl>
+        </section>
+      }
+    </article>
+  }
+
+  <!-- ============================================================= histórico -->
+  <section class="historico" aria-label="Relatórios anteriores">
+    <h2 class="historico__titulo">Relatórios anteriores</h2>
+
+    @if (carregandoHistorico()) {
+      <fc-skeleton tipo="table" [linhas]="3" rotulo="Carregando histórico" />
+    } @else if (historico().length === 0) {
+      <p class="historico__vazio">
+        Nenhum relatório gerado ainda. Ao gerar, ele aparece aqui e pode ser
+        reaberto ou exportado novamente.
+      </p>
+    } @else {
+      <ul class="historico__lista">
+        @for (item of historico(); track item.id) {
+          <li class="historico__item">
+            <button
+              type="button"
+              class="historico__botao"
+              (click)="abrir(item)"
+            >
+              <span class="historico__titulo-item">{{ item.titulo }}</span>
+              <span class="historico__meta">
+                {{ item.gerado_em | slice: 0 : 16 }}
+                · {{ item.estado }}
+              </span>
+            </button>
+            @if (item.com_ia) {
+              <fc-badge label="IA" tone="success" />
+            } @else {
+              <fc-badge label="sem IA" tone="neutral" />
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</section>

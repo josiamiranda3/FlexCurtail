@@ -1,0 +1,151 @@
+<section class="copilot" aria-label="Gemini Copilot">
+  <header class="copilot__topo">
+    <div class="copilot__titulo">
+      <h2>Copilot</h2>
+      <p class="copilot__subtitulo">
+        Consulta os dados do FlexCurtail. Somente leitura.
+      </p>
+    </div>
+
+    <div class="copilot__acoes">
+      <button
+        type="button"
+        class="copilot__link"
+        (click)="alternarFerramentas()"
+        [attr.aria-expanded]="mostrarFerramentas()"
+      >
+        {{ mostrarFerramentas() ? 'Ocultar' : 'Ver' }}
+        ferramentas ({{ ferramentas().length }})
+      </button>
+      @if (turnos().length > 0) {
+        <fc-button variant="secondary" (click)="novaConversa()">
+          Nova conversa
+        </fc-button>
+      }
+    </div>
+  </header>
+
+  <!-- Auditoria: o usuário vê exatamente o que a IA pode consultar. -->
+  @if (mostrarFerramentas()) {
+    <div class="copilot__ferramentas" role="region" aria-label="Ferramentas disponiveis">
+      <p class="copilot__ferramentas-aviso">
+        Todas as ferramentas são de leitura. O Copilot não altera reconciliações,
+        evidências, cálculos ou auditoria.
+      </p>
+      <ul class="copilot__ferramentas-lista">
+        @for (f of ferramentas(); track f.nome) {
+          <li>
+            <code>{{ f.nome }}</code>
+            <span>{{ f.descricao }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <div #areaMensagens class="copilot__conversa" role="log" aria-live="polite">
+    @if (turnos().length === 0 && !enviando()) {
+      <div class="copilot__vazio">
+        <p class="copilot__vazio-titulo">Pergunte sobre os dados</p>
+        <ul class="copilot__sugestoes">
+          <li>Quantas reconciliações existem por veredito?</li>
+          <li>Quais subsistemas concentram mais ocorrências?</li>
+          <li>Quais evidências mais falham?</li>
+          <li>Resuma a base do FlexCurtail.</li>
+        </ul>
+      </div>
+    }
+
+    @for (t of turnos(); track $index) {
+      <article class="turno" [class.turno--usuario]="t.papel === 'user'">
+        <div class="turno__cabecalho">
+          <span class="turno__autor">{{ t.papel === 'user' ? 'Você' : 'Copilot' }}</span>
+
+          @if (t.papel === 'assistant' && !semResposta(t)) {
+            @if (t.fundamentada) {
+              <fc-badge label="consultou dados" tone="success" />
+            } @else {
+              <fc-badge label="sem consulta" tone="neutral" />
+            }
+          }
+        </div>
+
+        @if (semResposta(t)) {
+          <!-- Falha honesta: mostra o motivo, não texto inventado. -->
+          <p class="turno__falha">
+            {{ t.detalhe || 'Não foi possível responder agora.' }}
+          </p>
+        } @else {
+          <p class="turno__texto">{{ t.conteudo }}</p>
+        }
+
+        @if (t.ferramentas.length > 0) {
+          <details class="turno__ferramentas">
+            <summary>
+              {{ t.ferramentas.length }}
+              {{ t.ferramentas.length === 1 ? 'consulta' : 'consultas' }}
+            </summary>
+            <ul>
+              @for (f of t.ferramentas; track $index) {
+                <li [class.turno__ferramenta--erro]="!f.sucesso">
+                  <code>{{ f.nome }}</code>
+                  @if (f.sucesso) {
+                    <span>{{ f.linhas }} linha(s) · {{ f.duracao_ms }} ms</span>
+                  } @else {
+                    <span>falhou: {{ f.erro }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          </details>
+        }
+
+        @if (t.limitacoes && t.limitacoes.length > 0) {
+          <ul class="turno__limitacoes">
+            @for (l of t.limitacoes; track $index) {
+              <li>{{ l }}</li>
+            }
+          </ul>
+        }
+      </article>
+    }
+
+    @if (enviando()) {
+      <article class="turno">
+        <div class="turno__cabecalho">
+          <span class="turno__autor">Copilot</span>
+        </div>
+        <fc-skeleton tipo="line" [linhas]="2" rotulo="Consultando" />
+      </article>
+    }
+  </div>
+
+  @if (erroRede()) {
+    <p class="copilot__erro" role="alert">{{ erroRede() }}</p>
+  }
+
+  <footer class="copilot__entrada">
+    <label class="copilot__rotulo" for="copilot-pergunta">Sua pergunta</label>
+    <textarea
+      id="copilot-pergunta"
+      class="copilot__campo"
+      rows="2"
+      placeholder="Ex.: quais subsistemas concentram mais ocorrências?"
+      [ngModel]="pergunta()"
+      (ngModelChange)="pergunta.set($event)"
+      (keydown)="aoTeclar($event)"
+      [disabled]="enviando()"
+      maxlength="2000"
+    ></textarea>
+    <div class="copilot__rodape">
+      <span class="copilot__dica">Enter envia · Shift+Enter quebra linha</span>
+      <fc-button
+        variant="primary"
+        [disabled]="!podeEnviar()"
+        (click)="enviar()"
+      >
+        {{ enviando() ? 'Consultando…' : 'Enviar' }}
+      </fc-button>
+    </div>
+  </footer>
+</section>

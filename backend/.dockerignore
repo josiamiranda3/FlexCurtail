@@ -1,0 +1,15 @@
+﻿# Artefatos de desenvolvimento que não devem entrar na imagem.
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+tests/
+docs/
+*.dump
+.env
+.env.*
+!.env.example

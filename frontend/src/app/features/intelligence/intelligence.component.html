@@ -1,0 +1,292 @@
+<section class="intel" aria-label="Inteligência de período">
+  <header class="intel__topo">
+    <div>
+      <h1 class="intel__titulo">Inteligência</h1>
+      <p class="intel__subtitulo">
+        Análise agregada de período: indicadores determinísticos com leitura
+        assistida por IA.
+      </p>
+    </div>
+  </header>
+
+  <form class="intel__form" (ngSubmit)="analisar()">
+    <div class="intel__linha">
+      <label class="intel__campo">
+        <span>De</span>
+        <input
+          type="date"
+          [ngModel]="de()"
+          (ngModelChange)="de.set($event)"
+          name="de"
+        />
+      </label>
+
+      <label class="intel__campo">
+        <span>Até</span>
+        <input
+          type="date"
+          [ngModel]="ate()"
+          (ngModelChange)="ate.set($event)"
+          name="ate"
+        />
+      </label>
+
+      <label class="intel__campo">
+        <span>Subsistema</span>
+        <select
+          [ngModel]="subsistema()"
+          (ngModelChange)="subsistema.set($event)"
+          name="subsistema"
+        >
+          <option value="">Todos</option>
+          @for (s of subsistemas; track s) {
+            <option [value]="s">{{ rotulosSubsistema[s] }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <p class="intel__ajuda">
+      Sem período, a análise cobre o histórico completo disponível. O intervalo
+      é semiaberto: inclui o início e exclui o fim.
+    </p>
+
+    <div class="intel__acoes">
+      <fc-button
+        type="submit"
+        variant="primary"
+        [disabled]="analisando()"
+        [loading]="analisando()"
+      >
+        {{ analisando() ? 'Analisando…' : 'Analisar período' }}
+      </fc-button>
+      @if (resultado()) {
+        <fc-button variant="ghost" (click)="limpar()">Limpar</fc-button>
+      }
+    </div>
+  </form>
+
+  @if (erro()) {
+    <fc-alert tone="danger" titulo="Não foi possível analisar">{{ erro() }}</fc-alert>
+  }
+
+  @if (analisando() && !resultado()) {
+    <div class="intel__carregando">
+      <fc-skeleton tipo="kpi" [linhas]="1" rotulo="Apurando o período" />
+      <fc-skeleton tipo="table" [linhas]="5" rotulo="Consolidando indicadores" />
+    </div>
+  }
+
+  @if (resultado(); as r) {
+    <article class="doc">
+      <!-- ============================================ AGREGADO (motor) -->
+      <header class="doc__cabecalho">
+        <div>
+          <h2 class="doc__titulo">Período analisado</h2>
+          <p class="doc__meta">
+            {{ r.agregado.de | slice: 0 : 10 }} a
+            {{ r.agregado.ate | slice: 0 : 10 }}
+            @if (r.agregado.subsistema) {
+              · {{ rotulosSubsistema[r.agregado.subsistema] }}
+            }
+          </p>
+          <p class="doc__meta doc__meta--discreta">
+            Escopo: {{ r.referencia.escopo }} · consultado em
+            {{ r.referencia.consultado_em | slice: 0 : 19 }} UTC
+          </p>
+        </div>
+        <div class="doc__selos">
+          <fc-badge label="agregado do motor" tone="operacional" />
+          @if (!semSintese()) {
+            <fc-badge label="com interpretação IA" tone="success" />
+          } @else {
+            <fc-badge label="sem IA" tone="warning" />
+          }
+        </div>
+      </header>
+
+      <div class="kpis">
+        <div class="kpi">
+          <span class="kpi__valor">{{ formatarNumero(r.agregado.associacoes) }}</span>
+          <span class="kpi__rotulo">Associações</span>
+          <span class="kpi__fonte">reconciliation</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi__valor">{{ formatarNumero(r.agregado.eventos_no_periodo) }}</span>
+          <span class="kpi__rotulo">Eventos no período</span>
+          <span class="kpi__fonte">event</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi__valor">
+            {{ r.agregado.cobertura_percentual }}<span class="kpi__unidade">%</span>
+          </span>
+          <span class="kpi__rotulo">Cobertura</span>
+          <span class="kpi__fonte">reconciliation / event</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi__valor">{{ formatarNumero(r.agregado.evidencias) }}</span>
+          <span class="kpi__rotulo">Evidências</span>
+          <span class="kpi__fonte">evidence_association</span>
+        </div>
+      </div>
+
+      <!-- Distribuição -->
+      @if (r.agregado.distribuicao.length > 0) {
+        <section class="doc__secao">
+          <h3 class="doc__secao-titulo">Distribuição por veredito</h3>
+          <p class="doc__secao-texto">
+            Resultado do motor determinístico. Estes vereditos não são alterados
+            por interpretação de IA.
+          </p>
+          <div class="grafico__barras">
+            @for (d of r.agregado.distribuicao; track d.veredito) {
+              <div class="grafico__item">
+                <span class="grafico__categoria">
+                  {{ rotulosVeredito[d.veredito] || d.veredito }}
+                </span>
+                <span class="grafico__trilho">
+                  <span class="grafico__barra" [style.width]="larguraBarra(d.total)"></span>
+                </span>
+                <span class="grafico__valor">
+                  {{ formatarNumero(d.total) }} · {{ d.percentual }}%
+                </span>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Anomalias (motor) -->
+      @if (r.agregado.anomalias.length > 0) {
+        <section class="doc__secao">
+          <h3 class="doc__secao-titulo">Anomalias detectadas</h3>
+          <p class="doc__secao-texto">
+            Desvios identificados pelo motor, comparando a taxa do recorte com a
+            média histórica.
+          </p>
+          <div class="tabela-wrap">
+            <table class="tabela">
+              <thead>
+                <tr>
+                  <th scope="col">Indicador</th>
+                  <th scope="col">Observado</th>
+                  <th scope="col">Referência</th>
+                  <th scope="col">Desvio</th>
+                  <th scope="col">Severidade</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (a of r.agregado.anomalias; track a.tipo) {
+                  <tr>
+                    <td>{{ a.tipo | slice: 5 }}</td>
+                    <td>{{ a.valor_observado }}%</td>
+                    <td>{{ a.valor_referencia }}%</td>
+                    <td>{{ a.desvio_percentual }}%</td>
+                    <td><fc-badge [label]="a.severidade" [tone]="severidadeTone(a.severidade)" /></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      <!-- ======================================== INTERPRETAÇÃO (IA) -->
+      <section class="doc__secao doc__secao--ia">
+        <h3 class="doc__secao-titulo">
+          Interpretação assistida por IA
+          @if (!semSintese()) {
+            <fc-badge label="IA" tone="validada" />
+          }
+        </h3>
+
+        @if (semSintese()) {
+          <fc-alert tone="info" titulo="Sem interpretação por IA">
+            O agregado acima é completo e verificável. A interpretação não foi
+            gerada.
+            @if (r.estado.detalhe) {
+              <br /><small>{{ r.estado.detalhe }}</small>
+            }
+          </fc-alert>
+        } @else {
+          <p class="doc__aviso-ia">
+            Texto produzido por modelo de linguagem a partir dos indicadores
+            acima. Não contém números novos e não altera nenhum resultado
+            determinístico.
+          </p>
+
+          @if (r.sintese) {
+            <p class="doc__secao-texto">{{ r.sintese }}</p>
+          }
+
+          @if (r.padroes.length > 0) {
+            <h4 class="doc__sub">Padrões observados</h4>
+            <ul class="doc__lista">
+              @for (p of r.padroes; track $index) {
+                <li>{{ p }}</li>
+              }
+            </ul>
+          }
+
+          @if (r.tendencias.length > 0) {
+            <h4 class="doc__sub">Tendências</h4>
+            <ul class="doc__lista">
+              @for (t of r.tendencias; track $index) {
+                <li>{{ t }}</li>
+              }
+            </ul>
+          }
+
+          @if (r.hipoteses.length > 0) {
+            <h4 class="doc__sub">Hipóteses</h4>
+            <ul class="doc__lista">
+              @for (h of r.hipoteses; track $index) {
+                <li>{{ h }}</li>
+              }
+            </ul>
+          }
+
+          @if (r.limitacoes.length > 0) {
+            <h4 class="doc__sub">Limitações</h4>
+            <ul class="doc__lista">
+              @for (l of r.limitacoes; track $index) {
+                <li>{{ l }}</li>
+              }
+            </ul>
+          }
+
+          @if (r.recomendacoes.length > 0) {
+            <h4 class="doc__sub">Recomendações</h4>
+            <ul class="doc__lista">
+              @for (rec of r.recomendacoes; track $index) {
+                <li>{{ rec }}</li>
+              }
+            </ul>
+          }
+        }
+      </section>
+
+      <!-- ============================================ RASTREABILIDADE -->
+      <section class="doc__secao doc__secao--notas">
+        <h3 class="doc__secao-titulo">Rastreabilidade</h3>
+        <dl class="notas">
+          <dt>Tabelas consultadas</dt>
+          <dd>{{ r.referencia.tabelas_consultadas.join(', ') }}</dd>
+          <dt>Filtro aplicado</dt>
+          <dd><code>{{ r.referencia.filtro_sql }}</code></dd>
+          <dt>Modelo</dt>
+          <dd>{{ r.uso.modelo || '(não utilizado)' }}</dd>
+          <dt>Tokens</dt>
+          <dd>
+            {{ r.uso.entrada }} entrada / {{ r.uso.saida }} saída
+            @if (r.uso.cache_hit) {
+              · cache
+            }
+          </dd>
+          <dt>Latência</dt>
+          <dd>{{ r.uso.latencia_ms }} ms</dd>
+        </dl>
+      </section>
+    </article>
+  }
+</section>

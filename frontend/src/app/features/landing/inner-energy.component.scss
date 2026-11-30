@@ -1,0 +1,331 @@
+// Inner Energy — geração eólica explicada.
+
+.inner {
+  position: relative;
+  padding: clamp(72px, 11vh, 128px) 0;
+  background: linear-gradient(to bottom, #04080a, #050a0d 60%, #05090c);
+  overflow: hidden;
+}
+
+.inner__cabecalho {
+  max-width: var(--fc-container);
+  margin: 0 auto clamp(36px, 5vh, 60px);
+  padding: 0 var(--fc-gutter);
+}
+
+.inner__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--fc-space-3);
+  margin: 0 0 var(--fc-space-3);
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: var(--fc-palette-teal-400, #1fd9c8);
+}
+
+.inner__num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  padding: 0 0.4rem;
+  border: 1px solid rgba(31, 217, 200, 0.32);
+  border-radius: var(--fc-radius-pill);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
+.inner__titulo {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.7vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.026em;
+  font-weight: 700;
+  color: #f2f9f6;
+  text-wrap: balance;
+}
+
+.inner__destaque {
+  display: block;
+  color: var(--fc-palette-teal-400, #1fd9c8);
+}
+
+// ------------------------------------------------------------- composição
+.inner__grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(28px, 4.5vw, 68px);
+  align-items: start;
+  max-width: var(--fc-container);
+  margin: 0 auto;
+  padding: 0 var(--fc-gutter);
+}
+
+// --- mídia
+.inner__midia {
+  margin: 0;
+  position: sticky;
+  top: clamp(80px, 12vh, 120px);
+}
+
+.inner__moldura {
+  position: relative;
+  /* Enquadramento panorâmico: mais aberto que o Hero, altura menor. */
+  aspect-ratio: 2.39 / 1;
+  border-radius: var(--fc-radius-lg);
+  overflow: hidden;
+  background: #040a08;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.inner__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.inner--ativa .inner__video {
+  opacity: 1;
+}
+
+.inner__veu {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to top,
+      rgba(4, 8, 10, 0.72) 0%,
+      rgba(4, 8, 10, 0.12) 55%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to right,
+      rgba(4, 8, 10, 0.32) 0%,
+      transparent 55%
+    );
+}
+
+.inner__selo {
+  position: absolute;
+  top: var(--fc-space-3);
+  left: var(--fc-space-3);
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--fc-radius-pill);
+  background: rgba(4, 8, 10, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.inner__legenda {
+  margin: var(--fc-space-3) 0 0;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: #7c8d89;
+  max-width: 52ch;
+}
+
+// --- texto
+.inner__texto {
+  padding-top: clamp(0px, 1vh, 12px);
+}
+
+.inner__paragrafo {
+  margin: 0 0 var(--fc-space-5, 20px);
+  font-size: clamp(0.95rem, 1.2vw, 1.03rem);
+  line-height: 1.7;
+  color: #a9b8b4;
+  text-wrap: pretty;
+}
+
+.inner__paragrafo em {
+  color: #d8e6e2;
+  font-style: italic;
+}
+
+// --- fluxo conceitual
+.inner__fluxo {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: var(--fc-space-2);
+  margin: var(--fc-space-6) 0 var(--fc-space-3);
+  padding: var(--fc-space-4);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--fc-radius-md);
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.fluxo-etapa {
+  flex: 1 1 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  opacity: 0.45;
+  transition: opacity 400ms ease;
+}
+
+// Revelação sequencial vinculada à entrada da seção.
+.inner--ativa .fluxo-etapa {
+  opacity: 1;
+  animation: fluxo-entrar 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fluxo-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fluxo-etapa__icone {
+  color: var(--fc-palette-teal-400, #1fd9c8);
+  display: block;
+  line-height: 0;
+  margin-bottom: 2px;
+}
+
+.fluxo-etapa__rotulo {
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: #dfece8;
+}
+
+.fluxo-etapa__desc {
+  font-size: 0.7rem;
+  color: #7d8e8a;
+  line-height: 1.35;
+}
+
+// Conector com pulso: mostra que o fluxo é contínuo.
+.fluxo-conector {
+  position: relative;
+  flex: 0 0 18px;
+  align-self: center;
+  height: 1px;
+  margin-bottom: 18px;
+  background: linear-gradient(
+    to right,
+    rgba(31, 217, 200, 0.12),
+    rgba(31, 217, 200, 0.42),
+    rgba(31, 217, 200, 0.12)
+  );
+}
+
+.fluxo-conector__pulso {
+  position: absolute;
+  top: -1.5px;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #a8fff0;
+  box-shadow: 0 0 8px 1px rgba(31, 217, 200, 0.8);
+  opacity: 0;
+}
+
+.inner--ativa .fluxo-conector__pulso {
+  animation: conector-pulso 2.6s linear infinite;
+}
+
+@keyframes conector-pulso {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: 14px;
+    opacity: 0;
+  }
+}
+
+.inner__nota {
+  margin: 0 0 var(--fc-space-6);
+  font-size: 0.71rem;
+  line-height: 1.5;
+  color: #6b7b77;
+  font-style: italic;
+}
+
+.inner__acao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fc-space-2);
+  font-size: 0.87rem;
+  font-weight: 600;
+  color: var(--fc-palette-teal-400, #1fd9c8);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 180ms ease, gap 180ms ease;
+}
+
+.inner__acao:hover {
+  border-bottom-color: currentColor;
+  gap: var(--fc-space-3);
+}
+
+.inner__acao:focus-visible {
+  outline: 2px solid var(--fc-palette-teal-400, #1fd9c8);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+// ---------------------------------------------------------- RESPONSIVO
+@media (max-width: 900px) {
+  .inner__grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inner__midia {
+    position: static;
+  }
+
+  .inner__moldura {
+    aspect-ratio: 16 / 9;
+  }
+
+  .inner__fluxo {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .fluxo-etapa {
+    flex: 0 0 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner__video {
+    transition: none;
+    opacity: 1;
+  }
+
+  .inner--ativa .fluxo-etapa,
+  .inner--ativa .fluxo-conector__pulso {
+    animation: none;
+  }
+
+  .fluxo-etapa {
+    opacity: 1;
+  }
+}

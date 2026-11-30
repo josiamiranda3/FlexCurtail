@@ -1,0 +1,122 @@
+.entrar {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--fc-space-6);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(22, 199, 183, 0.09), transparent 62%),
+    var(--fc-surface-canvas);
+  position: relative;
+}
+
+// Malha Grid Pulse: presente, mas sem competir com o formulario.
+.entrar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--fc-border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--fc-border-subtle) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.22;
+  mask-image: radial-gradient(ellipse at 50% 40%, black 10%, transparent 72%);
+}
+
+.entrar__panel {
+  position: relative;
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-6);
+  padding: var(--fc-space-8);
+  background: var(--fc-surface-default);
+  border: 1px solid var(--fc-border-subtle);
+  border-radius: var(--fc-radius-lg);
+  box-shadow: var(--fc-shadow-3);
+}
+
+.entrar__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-2);
+}
+
+.entrar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--fc-space-2);
+  color: var(--fc-text-primary);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: var(--fc-text-ui);
+  margin-bottom: var(--fc-space-2);
+
+  &:hover { text-decoration: none; }
+}
+
+.entrar__mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background:
+    linear-gradient(to top, var(--fc-palette-teal-500) 0 40%, transparent 40%),
+    linear-gradient(to top, var(--fc-palette-teal-600) 0 70%, transparent 70%),
+    linear-gradient(to top, var(--fc-palette-lime-400) 0 100%, transparent 100%);
+  background-size: 5px 100%, 5px 100%, 5px 100%;
+  background-position: 2px 100%, 9px 100%, 16px 100%;
+  background-repeat: no-repeat;
+}
+
+.entrar__title {
+  font-size: var(--fc-text-panel);
+  margin: 0;
+}
+
+.entrar__sub {
+  margin: 0;
+  font-size: var(--fc-text-ui);
+  color: var(--fc-text-secondary);
+  line-height: 1.55;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-4);
+}
+
+.entrar__nota {
+  margin: 0;
+  font-size: var(--fc-text-micro);
+  color: var(--fc-text-secondary);
+  line-height: 1.55;
+
+  code {
+    color: var(--fc-palette-teal-400);
+    font-size: inherit;
+  }
+}
+
+.entrar__demo {
+  padding: var(--fc-space-3);
+  border: 1px dashed var(--fc-border-control);
+  border-radius: var(--fc-radius-sm);
+  background: var(--fc-surface-sunken);
+}
+
+.entrar__demo-title {
+  margin: 0 0 4px;
+  font-size: var(--fc-text-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--fc-status-warning-fg);
+  font-weight: 600;
+}
+
+.entrar__demo-hint {
+  margin: 0;
+  font-size: var(--fc-text-micro);
+  color: var(--fc-text-secondary);
+  line-height: 1.55;
+}

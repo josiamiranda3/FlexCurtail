@@ -1,0 +1,21 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-6);
+  max-width: var(--fc-container);
+  margin: 0 auto;
+}
+
+.pagina__head h1 { font-size: var(--fc-text-page); margin: 0 0 var(--fc-space-1); }
+.pagina__sub { margin: 0; color: var(--fc-text-secondary); font-size: var(--fc-text-ui); }
+
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--fc-space-3);
+  padding: var(--fc-space-4);
+  border-bottom: 1px solid var(--fc-border-subtle);
+  align-items: end;
+}
+
+.nota-rodape { margin: 0; font-size: var(--fc-text-micro); color: var(--fc-text-secondary); line-height: 1.6; }

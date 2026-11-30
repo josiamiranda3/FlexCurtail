@@ -1,0 +1,65 @@
+# Dependências de PRODUÇÃO do backend FlexCurtail.
+#
+# ## Por que existe um arquivo separado
+#
+# `requirements.txt` é o lock do ambiente de desenvolvimento: inclui `pgserver`
+# (PostgreSQL embarcado), `pytest`, `ruff`, `mypy` e ferramentas de cobertura.
+# Nada disso é necessário em produção — e `pgserver` pesa ~40 MB de binários.
+#
+# Este arquivo contém apenas o que o app importa em runtime.
+#
+# ## Sobre os pins
+#
+# As versões abaixo são **faixas compatíveis**, não pins exatos: o lock de
+# desenvolvimento usa versões mais novas que os mínimos do `pyproject.toml`, e
+# fixar um valor que não existe no índice quebraria o build. As faixas foram
+# verificadas contra o que está instalado no venv.
+#
+# Para reprodutibilidade total em produção, gere um lock:
+#     pip freeze > requirements-prod.lock
+#
+# Uso: `pip install -r requirements-prod.txt`
+
+# ---------------------------------------------------------------- núcleo web
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+python-multipart>=0.0.9
+
+# ------------------------------------------------------------------- validação
+pydantic>=2.8,<3.0
+pydantic-settings>=2.4,<3.0
+
+# ------------------------------------------------------------------------- db
+sqlalchemy>=2.0,<3.0
+alembic>=1.13,<2.0
+psycopg[binary]>=3.2,<4.0
+
+# ------------------------------------------------------------------- HTTP/IO
+httpx>=0.27,<1.0
+
+# --------------------------------------------------------------- documentos
+# Geração de PDF dos Relatórios Inteligentes (`app/application/relatorios_pdf.py`).
+#
+# ## Por que este pin é obrigatório e não opcional
+#
+# O import é **top-level** no módulo:
+#
+#     from reportlab.lib import colors
+#     from reportlab.lib.pagesizes import A4
+#     ...
+#
+# E a cadeia de importação alcança o `main.py`:
+#
+#     main.py → api.routers.relatorios → application.relatorios_pdf
+#
+# Sem o pacote, a imagem de produção **não inicia** — o `ModuleNotFoundError`
+# ocorre no import do app, antes de qualquer requisição. Verificado bloqueando
+# o módulo em runtime.
+#
+# Ele estava instalado no venv de desenvolvimento mas não declarado em nenhum
+# dos dois arquivos de dependências (`pip show` retornava `Required-by:` vazio),
+# então o build limpo não o teria.
+#
+# `reportlab` traz `pillow` e `charset-normalizer` como dependências próprias —
+# não é preciso declará-las aqui.
+reportlab>=5.0,<6.0

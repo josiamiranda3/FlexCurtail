@@ -1,0 +1,126 @@
+.fc-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--fc-border-subtle);
+  border-radius: var(--fc-radius-md);
+  background: var(--fc-surface-default);
+}
+
+.fc-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fc-text-ui);
+}
+
+.fc-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--fc-surface-sunken);
+  color: var(--fc-text-secondary);
+  font-size: var(--fc-text-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: var(--fc-space-3) var(--fc-space-4);
+  border-bottom: 1px solid var(--fc-border-subtle);
+  white-space: nowrap;
+}
+
+.fc-table tbody td {
+  padding: 0 var(--fc-space-4);
+  height: var(--fc-row-height);
+  color: var(--fc-text-primary);
+  border-bottom: 1px solid var(--fc-border-subtle);
+  vertical-align: middle;
+}
+
+.fc-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.fc-table tbody tr:hover td {
+  background: var(--fc-surface-hover);
+}
+
+.fc-table__cell--right { text-align: right; }
+.fc-table__cell--center { text-align: center; }
+
+.fc-table__cell--sticky {
+  position: sticky;
+  left: 0;
+  background: var(--fc-surface-default);
+  z-index: 2;
+}
+
+.fc-table tbody tr:hover .fc-table__cell--sticky {
+  background: var(--fc-surface-hover);
+}
+
+.fc-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+
+  &:hover { color: var(--fc-text-primary); }
+  &:focus-visible {
+    outline: 2px solid var(--fc-border-focus);
+    outline-offset: 2px;
+    border-radius: var(--fc-radius-sm);
+  }
+}
+
+.fc-table__sort-icon {
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+// --- Mobile: tabela vira lista de cards (sem scroll horizontal) -------------
+@media (max-width: 767px) {
+  .fc-table-wrap { border: 0; background: transparent; }
+  .fc-table, .fc-table thead, .fc-table tbody, .fc-table tr, .fc-table td {
+    display: block;
+    width: 100%;
+  }
+  .fc-table thead { display: none; }
+
+  .fc-table tbody tr {
+    background: var(--fc-surface-default);
+    border: 1px solid var(--fc-border-subtle);
+    border-radius: var(--fc-radius-md);
+    margin-bottom: var(--fc-space-3);
+    padding: var(--fc-space-2) 0;
+  }
+
+  .fc-table tbody td {
+    height: auto;
+    border: 0;
+    padding: var(--fc-space-2) var(--fc-space-4);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--fc-space-4);
+    text-align: right;
+  }
+
+  .fc-table tbody td::before {
+    content: attr(data-label);
+    font-size: var(--fc-text-micro);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--fc-text-secondary);
+    text-align: left;
+    flex: 0 0 auto;
+  }
+
+  .fc-table__cell--sticky { position: static; }
+}

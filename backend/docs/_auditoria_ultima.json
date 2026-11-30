@@ -1,0 +1,21 @@
+{
+  "execucao": "AUD-VAL-6a4be7e66f",
+  "quando": "2026-11-26T20:21:01.140785+00:00",
+  "estado_inicial": 19,
+  "apos_reset": 0,
+  "operacoes": [
+    "reconciliacao (7546 eventos avaliados)",
+    "criacao de cenario",
+    "calculo (HYPOTHETICAL)"
+  ],
+  "apos_operacoes": 3,
+  "recuperados": 3,
+  "verificados": 3,
+  "valida": true,
+  "motivo": null,
+  "consistente": true,
+  "cadeia_vazia": {
+    "valida": true,
+    "total": 0
+  }
+}

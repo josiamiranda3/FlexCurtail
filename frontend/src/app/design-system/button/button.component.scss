@@ -1,0 +1,117 @@
+@use '../../../styles/tokens' as *;
+
+.fc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--fc-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--fc-radius-sm);
+  font-family: var(--fc-font-sans);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--fc-dur-fast) var(--fc-ease-standard),
+    border-color var(--fc-dur-fast) var(--fc-ease-standard),
+    color var(--fc-dur-fast) var(--fc-ease-standard),
+    transform var(--fc-dur-fast) var(--fc-ease-standard);
+
+  &:focus-visible {
+    outline: 2px solid var(--fc-border-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
+
+// Larguras fixas por tamanho — o spinner não altera o layout.
+.fc-btn--sm { min-height: 32px; padding: 0 var(--fc-space-3); font-size: var(--fc-text-meta); }
+.fc-btn--md { min-height: var(--fc-control-height); padding: 0 var(--fc-space-4); font-size: var(--fc-text-ui); }
+.fc-btn--lg { min-height: 48px; padding: 0 var(--fc-space-6); font-size: var(--fc-text-body); }
+
+.fc-btn--full { width: 100%; }
+
+// --- Variantes -------------------------------------------------------------
+// Texto sobre Teal é Midnight (9.16:1). Ice sobre Teal daria 1.80:1.
+.fc-btn--primary {
+  background: var(--fc-palette-teal-500);
+  color: var(--fc-text-inverse);
+
+  &:hover:not(:disabled) {
+    background: var(--fc-palette-teal-400);
+    transform: translateY(-1px);
+  }
+  &:active:not(:disabled) {
+    background: var(--fc-palette-teal-600);
+    transform: translateY(0);
+  }
+}
+
+.fc-btn--secondary {
+  background: var(--fc-surface-hover);
+  color: var(--fc-text-primary);
+  border-color: var(--fc-border-control);
+
+  &:hover:not(:disabled) {
+    background: var(--fc-surface-raised);
+    border-color: var(--fc-border-control-hover);
+  }
+}
+
+.fc-btn--outline {
+  background: transparent;
+  color: var(--fc-palette-teal-500);
+  border-color: var(--fc-palette-teal-500);
+
+  &:hover:not(:disabled) {
+    background: var(--fc-surface-selected);
+  }
+}
+
+.fc-btn--ghost {
+  background: transparent;
+  color: var(--fc-text-primary);
+
+  &:hover:not(:disabled) {
+    background: var(--fc-surface-hover);
+  }
+}
+
+.fc-btn--danger {
+  background: transparent;
+  color: var(--fc-status-danger-fg);
+  border-color: var(--fc-status-danger-fg);
+
+  &:hover:not(:disabled) {
+    background: var(--fc-status-danger-bg);
+  }
+}
+
+// --- Loading ---------------------------------------------------------------
+.fc-btn.is-loading {
+  cursor: progress;
+}
+
+.fc-btn__spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentcolor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: fc-btn-spin 0.7s linear infinite;
+  flex: 0 0 auto;
+}
+
+@keyframes fc-btn-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-btn__spinner { animation: none; border-top-color: currentcolor; opacity: 0.5; }
+  .fc-btn:hover:not(:disabled) { transform: none; }
+}

@@ -1,0 +1,55 @@
+.fc-skel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-3);
+}
+
+.fc-skel__row {
+  display: flex;
+  gap: var(--fc-space-4);
+  align-items: center;
+  height: var(--fc-row-height);
+  padding: 0 var(--fc-space-4);
+  border-bottom: 1px solid var(--fc-border-subtle);
+}
+
+.fc-skel--kpi {
+  padding: var(--fc-space-6);
+  background: var(--fc-surface-default);
+  border: 1px solid var(--fc-border-subtle);
+  border-radius: var(--fc-radius-md);
+  min-height: 148px;
+  justify-content: center;
+}
+
+.fc-skel__block {
+  display: block;
+  height: 14px;
+  border-radius: var(--fc-radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--fc-surface-hover) 0%,
+    var(--fc-surface-raised) 50%,
+    var(--fc-surface-hover) 100%
+  );
+  background-size: 200% 100%;
+  animation: fc-shimmer 1.5s linear infinite;
+}
+
+.fc-skel__block--line {
+  width: 100%;
+}
+
+@keyframes fc-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+// prefers-reduced-motion: sem shimmer; bloco estático ainda comunica "carregando"
+// porque o texto do aria-label permanece.
+@media (prefers-reduced-motion: reduce) {
+  .fc-skel__block {
+    animation: none;
+    background: var(--fc-surface-hover);
+  }
+}

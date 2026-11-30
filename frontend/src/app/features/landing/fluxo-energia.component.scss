@@ -1,0 +1,135 @@
+// Fluxo de energia — parque → subestação → transmissão → carga.
+
+:host {
+  display: block;
+}
+
+.fluxo {
+  margin: 0;
+  padding: var(--fc-space-4) var(--fc-space-4) var(--fc-space-3);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--fc-radius-md);
+  background: rgba(4, 9, 8, 0.5);
+}
+
+.fluxo__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+// --- linhas de base
+.fluxo__base {
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+// Trecho interrompido: tracejado, sem brilho.
+.fluxo__base--cortada {
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 1.2;
+}
+
+// --- linhas ativas
+.fluxo__ativa {
+  stroke: url(#fluxo-ativo);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+// --- pulsos
+.fluxo__pulso {
+  fill: #b8fff2;
+  offset-rotate: 0deg;
+  opacity: 0;
+  animation-name: fluxo-percorrer;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-play-state: var(--fluxo-play-state, paused);
+}
+
+.fluxo--ativo .fluxo__pulso {
+  opacity: 1;
+}
+
+@keyframes fluxo-percorrer {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+// --- marcador de corte
+.fluxo__corte line {
+  stroke: var(--fc-palette-teal-400, #1fd9c8);
+  stroke-width: 1.6;
+  opacity: 0.55;
+}
+
+// --- nós
+.fluxo__no circle {
+  fill: rgba(4, 9, 8, 1);
+  stroke: rgba(31, 217, 200, 0.5);
+  stroke-width: 1.4;
+}
+
+.fluxo__no-nucleo {
+  fill: var(--fc-palette-teal-400, #1fd9c8);
+  stroke: none;
+  opacity: 0.85;
+}
+
+.fluxo__no text {
+  fill: #b9c9c4;
+  font-size: 11px;
+  font-family: var(--fc-font-sans);
+  font-weight: 600;
+}
+
+.fluxo__no-sub {
+  fill: rgba(255, 255, 255, 0.36);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.fluxo__legenda {
+  margin: var(--fc-space-2) 0 0;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: #6f807c;
+  font-style: italic;
+}
+
+// ---------------------------------------------------------- RESPONSIVO
+@media (max-width: 700px) {
+  .fluxo {
+    padding: var(--fc-space-3);
+  }
+
+  .fluxo__no text {
+    font-size: 12px;
+  }
+
+  .fluxo__no-sub {
+    display: none;
+  }
+
+  .fluxo__legenda {
+    font-size: 0.66rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fluxo__pulso {
+    animation: none;
+    opacity: 0.8;
+  }
+
+  .fluxo--ativo .fluxo__pulso {
+    opacity: 0.8;
+  }
+}

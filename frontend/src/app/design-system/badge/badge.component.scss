@@ -1,0 +1,68 @@
+.fc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--fc-radius-pill);
+  border: 1px solid transparent;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.fc-badge--sm { padding: 4px 9px; font-size: var(--fc-text-micro); }
+.fc-badge--md { padding: 6px 11px; font-size: var(--fc-text-meta); }
+
+.fc-badge--neutral {
+  background: var(--fc-surface-hover);
+  border-color: var(--fc-border-subtle);
+  color: var(--fc-text-secondary);
+}
+
+.fc-badge--success {
+  background: var(--fc-status-success-bg);
+  border-color: var(--fc-palette-emerald-400);
+  color: var(--fc-status-success-fg);
+}
+
+// VALIDADA: integridade verificada. Ciano da marca.
+.fc-badge--validada {
+  background: var(--fc-status-validada-bg);
+  border-color: var(--fc-status-validada-border);
+  color: var(--fc-status-validada-fg);
+}
+
+// OPERACIONAL: em execucao. Esmeralda — visualmente distinto do ciano acima.
+.fc-badge--operacional {
+  background: var(--fc-status-operacional-bg);
+  border-color: var(--fc-status-operacional-border);
+  color: var(--fc-status-operacional-fg);
+}
+
+.fc-badge--warning {
+  background: var(--fc-status-warning-bg);
+  border-color: var(--fc-palette-amber-400);
+  color: var(--fc-status-warning-fg);
+  border-style: dashed;
+}
+
+.fc-badge--danger {
+  background: var(--fc-status-danger-bg);
+  border-color: var(--fc-palette-rose-400);
+  color: var(--fc-status-danger-fg);
+}
+
+.fc-badge--info {
+  background: var(--fc-status-info-bg);
+  border-color: var(--fc-palette-sky-400);
+  color: var(--fc-status-info-fg);
+}
+
+// SINTETICO: origem diferente, nao erro. Ardosia fria (sem violeta) e borda
+// tracejada — a distincao nao depende exclusivamente da cor.
+.fc-badge--synthetic {
+  background: var(--fc-status-synthetic-bg);
+  border-color: var(--fc-status-synthetic-border);
+  border-style: dashed;
+  color: var(--fc-status-synthetic-fg);
+}

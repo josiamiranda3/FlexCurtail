@@ -1,0 +1,120 @@
+# Configuração de deploy do backend FlexCurtail no Render.
+#
+# ## Por que Render
+#
+# - Suporta Docker nativamente (o `Dockerfile` já existe no repo).
+# - Plano gratuito com HTTPS automático em `*.onrender.com`.
+# - Health check configurável — usamos `/health`, que não toca no banco.
+#
+# ## Variáveis que NÃO estão aqui
+#
+# Segredos (`FLEXCURTAIL_DATABASE_URL`, chaves de API) são configurados no
+# painel do Render, nunca neste arquivo. Use `sync: false` para que o Render
+# peça o valor no primeiro deploy em vez de versioná-lo.
+#
+# ## Por que `plan: free` e `region: oregon`
+#
+# Região é livre; ajuste para a mais próxima dos usuários. O plano gratuito do
+# Render hiberna após inatividade — o primeiro acesso após hibernação demora
+# ~30 s. Para produção real, use `starter`.
+
+services:
+  - type: web
+    name: flexcurtail-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: false
+    healthCheckPath: /health
+    envVars:
+      # ---------------------------------------------------------------- banco
+      # String completa do Supabase (pooler, porta 6543).
+      # Formato: postgresql+psycopg://postgres.<ref>:<senha>@<host>:6543/postgres
+      - key: FLEXCURTAIL_DATABASE_URL
+        sync: false
+
+      # Supabase exige TLS. `require` valida o certificado sem exigir CA local;
+      # `verify-full` exige o certificado raiz do Supabase no container.
+      - key: FLEXCURTAIL_DB_SSLMODE
+        value: require
+
+      # O pooler do Supabase em modo transaction limita conexões. O pool é
+      # por worker (WEB_CONCURRENCY=2), então 5 + 5 = 10 no pior caso.
+      - key: FLEXCURTAIL_DB_POOL_SIZE
+        value: "5"
+      - key: FLEXCURTAIL_DB_MAX_OVERFLOW
+        value: "5"
+
+      # ------------------------------------------------------------------ app
+      - key: FLEXCURTAIL_AMBIENTE
+        value: prod
+      - key: FLEXCURTAIL_DEBUG
+        value: "false"
+
+      # ---------------------------------------------------------------- sessão
+      # Chave de assinatura do JWT de sessão.
+      #
+      # O backend RECUSA iniciar em `prod` sem ela (ou com a chave padrão de
+      # desenvolvimento). Sem isso, qualquer pessoa poderia forjar um token de
+      # ADMIN — a falha seria silenciosa.
+      #
+      # Gere uma vez e guarde:  openssl rand -hex 32
+      # Trocar a chave invalida todas as sessões emitidas (aceitável e esperado).
+      - key: FLEXCURTAIL_SECRET_KEY
+        generateValue: true
+
+      # CORS: origem EXATA do frontend, com HTTPS.
+      #
+      # Nunca `*`: com `allow_credentials=True` o navegador rejeita wildcard e
+      # descarta a resposta — o login pareceria falhar sem erro claro.
+      #
+      # Preencher com a URL definitiva da Vercel após o deploy do frontend
+      # (ex.: https://flexcurtail.vercel.app). Se o projeto tiver domínio
+      # próprio, use-o. Múltiplas origens separadas por vírgula.
+      - key: FLEXCURTAIL_CORS_ORIGINS
+        sync: false
+
+      # SameSite/Secure do cookie de sessão.
+      #
+      # Vazio = derivado do ambiente: com AMBIENTE=prod o cookie sai
+      # automaticamente com SameSite=None; Secure. Deixar vazio é o correto —
+      # estas linhas existem apenas para documentar a possibilidade de override.
+      # - key: FLEXCURTAIL_SESSION_SAMESITE
+      #   value: none
+      # - key: FLEXCURTAIL_SESSION_SECURE
+      #   value: "true"
+
+      # ------------------------------------------------------ integrações
+      - key: FLEXCURTAIL_GEMINI_API_KEY
+        sync: false
+      - key: FLEXCURTAIL_GEMINI_MODELO
+        value: gemini-3.5-flash-lite
+      - key: FLEXCURTAIL_FIRECRAWL_API_KEY
+        sync: false
+      - key: FLEXCURTAIL_RESEND_API_KEY
+        sync: false
+      # Remetente dos e-mails. O nome da variável é `..._FROM`, não
+      # `..._REMETENTE`: o campo em `Settings` é `resend_from`, e o
+      # pydantic-settings deriva `FLEXCURTAIL_RESEND_FROM`. Com o nome antigo
+      # (`..._REMETENTE`), o valor era ignorado e o código caía no default
+      # `alertas@flexcurtail.local` — domínio `.local`, que o Resend não
+      # consegue verificar. Corrigido em 29/11.
+      #
+      # Valor a cadastrar no Render (não versionado):
+      #   - teste:  onboarding@resend.dev  (só entrega ao e-mail do dono da conta)
+      #   - real:   alertas@<domínio próprio verificado no Resend>
+      - key: FLEXCURTAIL_RESEND_FROM
+        sync: false
+      - key: FLEXCURTAIL_RESEND_WEBHOOK_SECRET
+        sync: false
+      - key: FLEXCURTAIL_DEVIN_API_KEY
+        sync: false
+      - key: FLEXCURTAIL_DEVIN_ORG_ID
+        sync: false
+
+      # ------------------------------------------------------------- runtime
+      - key: WEB_CONCURRENCY
+        value: "2"

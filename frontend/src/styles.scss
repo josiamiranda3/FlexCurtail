@@ -1,0 +1,6 @@
+// FlexCurtail - ponto de entrada de estilos globais.
+// Ordem: tokens (custom properties + reset + base + utilitarios).
+@use './styles/tokens';
+
+html, body { height: 100%; }
+body { margin: 0; }

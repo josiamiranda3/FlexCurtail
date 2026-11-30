@@ -1,0 +1,212 @@
+// Digital Grid — vídeo base + malha SVG por cima.
+
+.grade {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(560px, 82vh, 800px);
+  padding: clamp(64px, 10vh, 110px) 0;
+  overflow: hidden;
+  background: #04080a;
+  border-top: 1px solid rgba(31, 217, 200, 0.07);
+  border-bottom: 1px solid rgba(31, 217, 200, 0.07);
+}
+
+// --- vídeo base
+.grade__video {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.05);
+  transition: opacity 1200ms ease;
+}
+
+.grade--ativa .grade__video {
+  opacity: 0.55;
+}
+
+// --- véu: escurece o vídeo para o texto sentar e deixa a malha legível
+.grade__veu {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      to right,
+      rgba(4, 8, 10, 0.94) 0%,
+      rgba(4, 8, 10, 0.84) 34%,
+      rgba(4, 8, 10, 0.52) 66%,
+      rgba(4, 8, 10, 0.4) 100%
+    ),
+    linear-gradient(
+      to top,
+      rgba(4, 8, 10, 0.88) 0%,
+      rgba(4, 8, 10, 0.24) 46%,
+      rgba(4, 8, 10, 0.42) 100%
+    );
+}
+
+// --- malha SVG: significado sobre a atmosfera
+.grade__svg {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  opacity: 0.62;
+}
+
+.grade__arestas line {
+  stroke: url(#grade-linha);
+  stroke-width: 0.9;
+  animation: grade-fluxo 16s linear infinite;
+  animation-play-state: var(--grade-play-state, running);
+}
+
+@keyframes grade-fluxo {
+  to {
+    stroke-dashoffset: -150;
+  }
+}
+
+.grade__nos circle {
+  fill: #8df0e0;
+  animation: grade-pulso-no 6s ease-in-out infinite;
+  animation-play-state: var(--grade-play-state, running);
+}
+
+@keyframes grade-pulso-no {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.95; }
+}
+
+// --- conteúdo
+.grade__conteudo {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: var(--fc-container);
+  margin: 0 auto;
+  padding: 0 var(--fc-gutter);
+}
+
+.grade__conteudo > * {
+  max-width: 56ch;
+}
+
+.grade__eyebrow {
+  margin: 0 0 var(--fc-space-3);
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: var(--fc-palette-teal-400, #1fd9c8);
+}
+
+.grade__titulo {
+  margin: 0 0 var(--fc-space-5, 20px);
+  font-size: clamp(1.75rem, 3.7vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.026em;
+  font-weight: 700;
+  color: #f2f9f6;
+  text-wrap: balance;
+}
+
+.grade__destaque {
+  display: block;
+  color: var(--fc-palette-teal-400, #1fd9c8);
+}
+
+.grade__texto {
+  margin: 0 0 var(--fc-space-6);
+  font-size: clamp(0.96rem, 1.2vw, 1.04rem);
+  line-height: 1.66;
+  color: #b2c2bd;
+  text-wrap: pretty;
+}
+
+.grade__fatos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fc-space-3) var(--fc-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grade__fatos li {
+  font-size: 0.8rem;
+  color: #93a5a0;
+}
+
+.grade__fatos .fc-mono {
+  color: var(--fc-palette-teal-400, #1fd9c8);
+  font-weight: 600;
+}
+
+.grade__legenda {
+  position: absolute;
+  z-index: 3;
+  right: var(--fc-gutter);
+  bottom: var(--fc-space-4);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.34);
+}
+
+// ------------------------------------------------------------ RESPONSIVO
+@media (max-width: 900px) {
+  .grade {
+    min-height: clamp(460px, 70vh, 640px);
+  }
+
+  .grade__svg {
+    opacity: 0.4;
+  }
+
+  .grade__video {
+    opacity: 0;
+  }
+
+  .grade--ativa .grade__video {
+    opacity: 0.42;
+  }
+
+  .grade__legenda {
+    right: auto;
+    left: var(--fc-gutter);
+  }
+}
+
+@media (max-width: 600px) {
+  .grade__fatos {
+    gap: var(--fc-space-2) var(--fc-space-4);
+  }
+
+  .grade__fatos li {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grade__video {
+    transition: none;
+    opacity: 0.45;
+    transform: none;
+  }
+
+  .grade__arestas line,
+  .grade__nos circle {
+    animation: none;
+  }
+
+  .grade__nos circle {
+    opacity: 0.7;
+  }
+}

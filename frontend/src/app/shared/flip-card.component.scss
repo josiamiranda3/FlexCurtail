@@ -1,0 +1,198 @@
+// Flip card — duas faces com perspectiva 3D discreta.
+
+:host {
+  display: block;
+  perspective: 1000px;
+  /* Entrada progressiva: sobe ao entrar em viewport. */
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:host(.flip--visivel) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.flip {
+  display: block;
+  width: 100%;
+  min-height: 200px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.flip__interno {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip--virado .flip__interno {
+  transform: rotateY(180deg);
+}
+
+.flip__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-2);
+  padding: var(--fc-space-5, 20px);
+  border-radius: var(--fc-radius-md);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+// --- frente
+.flip__face--frente {
+  background:
+    linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.035),
+      rgba(255, 255, 255, 0.012)
+    );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+// --- verso
+.flip__face--verso {
+  transform: rotateY(180deg);
+  background: linear-gradient(
+    160deg,
+    rgba(31, 217, 200, 0.075),
+    rgba(31, 217, 200, 0.018)
+  );
+  border: 1px solid rgba(31, 217, 200, 0.28);
+  justify-content: center;
+}
+
+.flip__rotulo {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(31, 217, 200, 0.85);
+}
+
+.flip__titulo {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.32;
+  color: #eaf3f0;
+  letter-spacing: -0.008em;
+}
+
+.flip__resumo {
+  font-size: 0.845rem;
+  line-height: 1.58;
+  color: #9fafab;
+  flex: 1;
+}
+
+.flip__detalhe {
+  font-size: 0.86rem;
+  line-height: 1.62;
+  color: #cfe0dc;
+  flex: 1;
+  /* O verso pode ter mais texto: rola internamente em vez de vazar. */
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.flip__acao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(31, 217, 200, 0.9);
+}
+
+.flip__acao--voltar {
+  color: rgba(207, 224, 220, 0.72);
+}
+
+.flip:hover .flip__face--frente {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.flip:focus-visible {
+  outline: none;
+}
+
+.flip:focus-visible .flip__face {
+  outline: 2px solid var(--fc-palette-teal-400, #1fd9c8);
+  outline-offset: 3px;
+}
+
+// Hover sutil de elevação (sem 3D, para não competir com o flip).
+.flip:hover .flip__interno {
+  transform: translateY(-2px);
+}
+
+.flip--virado:hover .flip__interno {
+  transform: rotateY(180deg) translateY(-2px);
+}
+
+// ---- Movimento reduzido: sem rotação 3D. Troca por opacidade.
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .flip__interno {
+    transform-style: flat;
+    transition: none;
+    position: relative;
+    min-height: 200px;
+  }
+
+  .flip__face {
+    position: absolute;
+    inset: 0;
+    transition: opacity 160ms linear;
+  }
+
+  .flip__face--frente {
+    opacity: 1;
+  }
+
+  .flip__face--verso {
+    transform: none;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .flip--virado .flip__face--frente {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .flip--virado .flip__face--verso {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .flip--virado .flip__interno,
+  .flip:hover .flip__interno,
+  .flip--virado:hover .flip__interno {
+    transform: none;
+  }
+}

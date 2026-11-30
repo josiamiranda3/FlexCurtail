@@ -1,0 +1,101 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-6);
+  max-width: var(--fc-container);
+  margin: 0 auto;
+}
+
+.pagina__head h1 { font-size: var(--fc-text-page); margin: 0 0 var(--fc-space-1); }
+.pagina__sub { margin: 0; color: var(--fc-text-secondary); font-size: var(--fc-text-ui); }
+
+.perfil {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--fc-space-4);
+  margin: 0 0 var(--fc-space-6);
+
+  div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+  dt {
+    font-size: var(--fc-text-micro);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--fc-text-secondary);
+    font-weight: 600;
+  }
+
+  dd { margin: 0; font-size: var(--fc-text-ui); color: var(--fc-text-primary); word-break: break-word; }
+}
+
+.perfil__acoes {
+  padding-top: var(--fc-space-4);
+  border-top: 1px solid var(--fc-border-subtle);
+}
+
+.papeis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--fc-space-3);
+}
+
+.papel {
+  padding: var(--fc-space-4);
+  background: var(--fc-surface-sunken);
+  border: 1px solid var(--fc-border-subtle);
+  border-radius: var(--fc-radius-sm);
+
+  &.is-atual {
+    border-color: var(--fc-palette-teal-500);
+    background: var(--fc-surface-selected);
+  }
+}
+
+.papel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--fc-space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--fc-space-3);
+}
+
+.papel__nome { font-size: var(--fc-text-ui); margin: 0; font-weight: 600; }
+
+.papel__nivel {
+  font-size: var(--fc-text-micro);
+  color: var(--fc-text-secondary);
+  padding: 2px 6px;
+  border-radius: var(--fc-radius-pill);
+  background: var(--fc-surface-hover);
+}
+
+.papel__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  li {
+    font-size: var(--fc-text-micro);
+    color: var(--fc-text-secondary);
+    padding-left: var(--fc-space-3);
+    position: relative;
+    line-height: 1.5;
+
+    &::before {
+      content: '·';
+      position: absolute;
+      left: 0;
+      color: var(--fc-palette-teal-500);
+      font-weight: 700;
+    }
+  }
+}
+
+.papeis__nota {
+  margin: var(--fc-space-4) 0 0;
+  padding-top: var(--fc-space-3);
+  border-top: 1px solid var(--fc-border-subtle);
+  font-size: var(--fc-text-micro);
+  color: var(--fc-text-secondary);
+  line-height: 1.6;
+}

@@ -1,0 +1,20 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-6);
+  max-width: var(--fc-container);
+  margin: 0 auto;
+}
+
+.pagina__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--fc-space-4);
+  flex-wrap: wrap;
+
+  h1 { font-size: var(--fc-text-page); margin: 0 0 var(--fc-space-1); }
+}
+
+.pagina__sub { margin: 0; color: var(--fc-text-secondary); font-size: var(--fc-text-ui); }
+.nota-rodape { margin: 0; font-size: var(--fc-text-micro); color: var(--fc-text-secondary); line-height: 1.6; }

@@ -1,0 +1,90 @@
+.fc-toasts {
+  position: fixed;
+  bottom: var(--fc-space-6);
+  right: var(--fc-space-6);
+  z-index: var(--fc-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-3);
+  max-width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.fc-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fc-space-3);
+  padding: var(--fc-space-4);
+  background: var(--fc-surface-raised);
+  border: 1px solid var(--fc-border-control);
+  border-left-width: 3px;
+  border-radius: var(--fc-radius-sm);
+  box-shadow: var(--fc-shadow-3);
+  animation: fc-toast-in var(--fc-dur-base) var(--fc-ease-enter);
+}
+
+.fc-toast__icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid currentcolor;
+}
+
+.fc-toast__content { flex: 1 1 auto; min-width: 0; }
+
+.fc-toast__title {
+  margin: 0;
+  font-size: var(--fc-text-ui);
+  font-weight: 600;
+  color: var(--fc-text-primary);
+}
+
+.fc-toast__msg {
+  margin: 4px 0 0;
+  font-size: var(--fc-text-meta);
+  color: var(--fc-text-secondary);
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.fc-toast__close {
+  flex: 0 0 auto;
+  background: transparent;
+  border: 0;
+  color: var(--fc-text-secondary);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: var(--fc-radius-sm);
+
+  &:hover { color: var(--fc-text-primary); }
+  &:focus-visible { outline: 2px solid var(--fc-border-focus); }
+}
+
+.fc-toast--success { border-left-color: var(--fc-palette-lime-400); .fc-toast__icon { color: var(--fc-status-success-fg); } }
+.fc-toast--danger  { border-left-color: var(--fc-palette-rose-400); .fc-toast__icon { color: var(--fc-status-danger-fg); } }
+.fc-toast--warning { border-left-color: var(--fc-palette-amber-400); .fc-toast__icon { color: var(--fc-status-warning-fg); } }
+.fc-toast--info    { border-left-color: var(--fc-palette-sky-400); .fc-toast__icon { color: var(--fc-status-info-fg); } }
+
+@keyframes fc-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 640px) {
+  .fc-toasts {
+    left: var(--fc-space-4);
+    right: var(--fc-space-4);
+    bottom: var(--fc-space-4);
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-toast { animation: none; }
+}

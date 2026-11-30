@@ -1,0 +1,54 @@
+.fc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fc-field__label {
+  font-size: var(--fc-text-meta);
+  font-weight: 600;
+  color: var(--fc-text-secondary);
+}
+
+.fc-select {
+  width: 100%;
+  height: var(--fc-control-height);
+  padding: 0 var(--fc-space-8) 0 var(--fc-space-3);
+  background-color: var(--fc-surface-sunken);
+  color: var(--fc-text-primary);
+  border: 1px solid var(--fc-border-control);
+  border-radius: var(--fc-radius-sm);
+  font-family: var(--fc-font-sans);
+  font-size: var(--fc-text-ui);
+  cursor: pointer;
+  appearance: none;
+  // Seta desenhada como gradiente: evita asset externo.
+  background-image: linear-gradient(45deg, transparent 50%, currentcolor 50%),
+    linear-gradient(135deg, currentcolor 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) calc(50% - 2px),
+    calc(100% - 11px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+
+  &:hover:not(:disabled) {
+    border-color: var(--fc-border-control-hover);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--fc-border-focus);
+    box-shadow: var(--fc-glow-focus);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  option {
+    background: var(--fc-surface-default);
+    color: var(--fc-text-primary);
+  }
+}

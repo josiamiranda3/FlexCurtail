@@ -1,0 +1,48 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+
+  "//": "Configuração de deploy do frontend Angular na Vercel.",
+
+  "//buildCommand": "O Angular 21 usa o builder `application`; o output vai para `dist/frontend/browser`. O build de produção já aplica otimização, hashing e tree-shaking.",
+  "buildCommand": "npm ci && npx ng build --configuration production",
+
+  "//outputDirectory": "Caminho do artefato gerado pelo builder do Angular 21.",
+  "outputDirectory": "dist/frontend/browser",
+
+  "//installCommand": "`npm ci` respeita o package-lock.json e é reprodutível. `npm install` pode atualizar versões silenciosamente.",
+  "installCommand": "npm ci",
+
+  "framework": "angular",
+
+  "//rewrites": [
+    "SPA fallback: o roteador do Angular é client-side, então qualquer rota",
+    "desconhecida (ex.: /app/copilot) precisa servir o index.html em vez de 404.",
+    "A ordem importa: a API não é reescrita — ela vive no backend, em outra origem."
+  ],
+  "rewrites": [
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
+
+  "headers": [
+    {
+      "//": "Cabeçalhos de segurança. `X-Frame-Options` previne clickjacking; `nosniff` impede sniffing de MIME.",
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        {
+          "key": "Permissions-Policy",
+          "value": "geolocation=(), microphone=(), camera=()"
+        }
+      ]
+    },
+    {
+      "//": "Os bundles têm hash no nome: cache imutável é seguro e acelera o retorno.",
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
+}
