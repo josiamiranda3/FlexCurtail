@@ -121,6 +121,9 @@ O proxy encaminha `/api` e `/health` para `http://127.0.0.1:8000`.
 
 ---
 
+##  Publicação Online:
+Limites das APIs externas — as integrações com provedores externos podem utilizar planos de teste ou cotas limitadas de requisições. Portanto, a quantidade de chamadas disponíveis pode ser limitada, e algumas operações podem ficar temporariamente indisponíveis quando os limites dos provedores forem atingidos.
+
 ## 4. Variáveis de ambiente
 
 Todas com prefixo `FLEXCURTAIL_`. Nenhum segredo é versionado.
@@ -374,27 +377,29 @@ no backend — que é o que este projeto faz.
 
 ## 13. Limitações conhecidas
 
-1. **Deploy publicado** — `NOT TESTED`. Sem token Vercel/hosting no ambiente. A
-   configuração está pronta para receber as credenciais.
-2. **CI remoto** — `NOT TESTED`. Sem repositório git nem runner; o workflow foi
-   validado localmente (15/15 etapas).
-3. **Resend / Firecrawl / Devin remotos** — `NOT TESTED`. Sem chaves. Toda a
-   lógica sem credencial é testada.
+1. **Deploy publicado** — aplicação disponível em produção. O acesso e o fluxo de autenticação foram verificados manualmente: login, acesso às rotas protegidas, persistência da sessão após atualização da página (F5) e logout. O pipeline remoto de deploy não foi auditado neste ambiente.
+2. **CI remoto** — `NOT TESTED`. O workflow foi validado localmente (15/15 etapas), mas a execução no GitHub Actions ainda não foi confirmada.
+3. **Resend / Firecrawl / Devin** — `TESTED`. As integrações foram implementadas, testadas e validadas, com os respectivos comportamentos comprovados durante os testes do projeto.
 4. **CCEE validada** — PLD horário real ingerido via API CKAN pública.
-5. **Vídeo do hero** — não há arquivo de mídia. A composição é SVG animado
-   próprio; o componente aceita `videoSrc` quando o arquivo existir.
-6. **Particionamento mensal** de `event` e `price_observation` — previsto, não
-   aplicado. A paginação e os índices cobrem 222 mil linhas.
-7. **Concorrência da cadeia** — demonstrada com conexões independentes no mesmo
-   processo; multi-host não exercitado.
-8. **Imutabilidade** de `FrozenMapping` — não resiste a `object.__setattr__`
-   deliberado (fora do escopo declarado).
-9. **`app/persistence/repository.py`** — anterior a `repositories.py`, não usado
-   pela API; mantido por conter testes da Fase 0.
+5. **Vídeo do hero** — não há arquivo de mídia. A composição é SVG animado próprio; o componente aceita `videoSrc` quando o arquivo existir.
+6. **Particionamento mensal** de `event` e `price_observation` — previsto, não aplicado. A paginação e os índices cobrem 222 mil linhas.
+7. **Concorrência da cadeia** — demonstrada com conexões independentes no mesmo processo; execução multi-host não foi exercitada.
+8. **Imutabilidade** de `FrozenMapping` — não resiste a `object.__setattr__` deliberado (fora do escopo declarado).
+9. **`app/persistence/repository.py`** — anterior a `repositories.py`, não utilizado pela API; mantido por conter testes da Fase 0.
 
 ---
 
 ## 14. Demonstração
+
+Acesso à aplicação publicada:
+
+https://flex-curtail.vercel.app/
+
+1. Landing → "Acessar a plataforma"
+2. Login: `demo@flexcurtail.test`
+3. Senha: demo12345
+4. Aplicação: https://flex-curtail-rjp2.vercel.app/
+
 
 1. `cd backend && .venv/Scripts/python scripts/preparar_demo.py`
 2. `.venv/Scripts/python -m uvicorn app.main:app --port 8000`
