@@ -5,10 +5,7 @@ e observações de preço de referência, com memória de cálculo auditável.
 
 Projeto de demonstração.
 
-> **Limite de interpretação.** Os valores exibidos são *valores de referência*
-> resultantes de cenários paramétricos. Não representam prejuízo financeiro
-> comprovado, indenização, compensação, crédito reconhecido, liquidação oficial
-> nem elegibilidade regulatória.
+> **Limite de interpretação.** O projeto utiliza dados reais publicados por fontes oficiais, como ONS e CCEE, para demonstrar os processos de ingestão, associação, reconciliação e auditoria. Entretanto, as reconciliações e os valores financeiros apresentados são resultados computacionais e estimativas de referência baseadas em critérios e cenários paramétricos. Não representam processos reais de indenização ou compensação, prejuízos financeiros comprovados, créditos reconhecidos, liquidações oficiais ou elegibilidade regulatória.
 
 ---
 
